@@ -5,8 +5,7 @@ import base64, hashlib, os, pathlib, re, shutil
 root = pathlib.Path(__file__).parent
 dist = root / "dist"
 html = (root / "src/index.html").read_text("utf-8")
-owner, repo = os.environ.get("GITHUB_REPOSITORY", "musrepovdastan-lab/task-map").split("/")
-site = os.environ.get("SITE") or f"https://{owner}.github.io/{repo}/"
+site = os.environ.get("SITE") or "https://musrepovdastan-lab.github.io/task-map/"  # the QR code in the APK and in the single file leads here
 
 RANGES = {
     "cyrillic-ext": "U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F",
