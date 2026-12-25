@@ -4,6 +4,8 @@ A task planner you can play with. Goals are big soft shapes, tasks are balls ins
 
 ![Task map](docs/screenshot.png)
 
+![The first step of the tour](docs/tour.png)
+
 ## Get it
 
 | Where | How |
@@ -16,6 +18,8 @@ A task planner you can play with. Goals are big soft shapes, tasks are balls ins
 All of them work offline. The interface is in English, Russian and Kazakh.
 
 ## How it works
+
+The first launch is a short tour: a finger shows a gesture, you repeat it, and then you write your own first goal. To see it again: Settings → **Replay the tour**. The rest in short:
 
 - Write tasks in the tree in your own order. Enter adds the next task, Tab moves it inside the previous one, which becomes a shape.
 - Tap a shape to open it. Hold a ball until it pops to finish the task.

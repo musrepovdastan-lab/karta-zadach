@@ -1,0 +1,5 @@
+// A tiny Nostr relay for tests: keeps the latest event per device and passes it on. Usage: node relay.cjs PORT
+const {WebSocketServer}=require('ws'),fs=require('fs');const port=+process.argv[2];const evs=new Map(),subs=new Map();
+const w=new WebSocketServer({port,maxPayload:70000});let n=0;
+w.on('connection',s=>{s.on('error',()=>{});s.on('close',()=>subs.delete(s));s.on('message',m=>{let a=JSON.parse(m);if(a[0]==='REQ'){subs.set(s,a[2]);for(const e of evs.values())if(a[2].authors.includes(e.pubkey))s.send(JSON.stringify(['EVENT',a[1],e]));s.send(JSON.stringify(['EOSE',a[1]]))}
+ else if(a[0]==='EVENT'){n++;const e=a[1],k=e.pubkey+e.tags[0][1],o=evs.get(k);if(JSON.stringify(e).length>65536)return s.send(JSON.stringify(['OK',e.id,false,'invalid: too large']));if(o&&(o.created_at>e.created_at||o.created_at===e.created_at&&o.id<=e.id))return s.send(JSON.stringify(['OK',e.id,true,'duplicate']));evs.set(k,e);s.send(JSON.stringify(['OK',e.id,true,'']));for(const [c,f] of subs)if(f.authors.includes(e.pubkey))c.send(JSON.stringify(['EVENT','map',e]));fs.writeFileSync('/tmp/relay'+port+'.json',JSON.stringify([n,[...evs.values()]]))}})});

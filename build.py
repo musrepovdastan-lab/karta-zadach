@@ -21,6 +21,8 @@ for name, weights in (("Onest", "100 900"), ("Unbounded", "200 900")):
 
 html, n = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[^>]*>', lambda m: "<style>" + css + "</style>", html)
 assert n == 1, "font link not found"
+names = re.findall(r"^(?:async )?function (\w+)", html, re.M)
+assert len(names) == len(set(names)), f"functions defined twice: {sorted({n for n in names if names.count(n) > 1})}"
 html = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", html)
 vendor = (root / "src/vendor.js").read_text("utf-8")
 assert "</script" not in vendor
