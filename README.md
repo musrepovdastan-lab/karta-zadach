@@ -40,6 +40,10 @@ There is no account and no server of our own. Tasks are encrypted on the device 
 - Public relays do not promise to keep data forever. Every device keeps its own full copy, and **Settings → Download file** makes a backup.
 - If two devices change the same task while offline, the later change wins. Different tasks are merged.
 
+## Updates
+
+The site and the Android app update themselves: a new version is picked up when you come back to it after a break, or by the button that appears at the bottom. The single file tells when there is a newer one to download. Tasks stay in place. Settings show the version and a button to check by hand.
+
 ## Build
 
 ```

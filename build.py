@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds dist/: the site (index.html with fonts and scripts inside, service worker, icons) and the same page as one file, task-map.html."""
-import base64, hashlib, os, pathlib, re, shutil
+import base64, hashlib, json, os, pathlib, re, shutil
 
 root = pathlib.Path(__file__).parent
 dist = root / "dist"
@@ -28,8 +28,13 @@ vendor = (root / "src/vendor.js").read_text("utf-8")
 assert "</script" not in vendor
 assert html.count("\n<script>\n{") == 1, "main script not found"
 html = html.replace("\n<script>\n{", "\n<script>" + vendor + "</script>\n<script>\n{")
+build = int(os.environ.get("BUILD_NUMBER") or 0)  # 0 turns the update check off
+repo = "https://github.com/" + (os.environ.get("GITHUB_REPOSITORY") or "musrepovdastan-lab/task-map")
+MIN_NATIVE = 2  # the oldest Android shell (NATIVE in MainActivity.java) that this page can run in; raise it to ask for a new APK
 head = f"""<meta name="description" content="A playful task planner: goals are soft shapes, tasks are balls with real physics">
 <meta name="task-map-site" content="{site}">
+<meta name="task-map-build" content="{build}">
+<meta name="task-map-repo" content="{repo}">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17161c" media="(prefers-color-scheme: dark)">
@@ -49,6 +54,7 @@ page = html.replace("</title>\n", "</title>\n" + head + links)
 (dist / "task-map.html").write_text(html.replace("</title>\n", "</title>\n" + head), "utf-8")
 version = hashlib.sha256(page.encode()).hexdigest()[:10]
 (dist / "sw.js").write_text((root / "src/sw.js").read_text("utf-8").replace("__VERSION__", version), "utf-8")
+(dist / "version.json").write_text(json.dumps({"build": build, "sha256": hashlib.sha256(page.encode()).hexdigest(), "minNative": MIN_NATIVE}), "utf-8")
 shutil.copy(root / "manifest.webmanifest", dist)
 shutil.copytree(root / "icons", dist / "icons")
 (dist / ".nojekyll").touch()

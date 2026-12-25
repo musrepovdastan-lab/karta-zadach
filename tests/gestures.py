@@ -40,5 +40,29 @@ with sync_playwright() as p:
     check("task becomes a group", s.tasks()["Beta"] == ("", "g"))
     s.press("#gb [data-a=leaf]"); s.wait(800)
     check("empty group becomes a task again", s.tasks()["Beta"] == ("", "") and not s.js("T.cur"))
+
+    # a shape falls over until it stands on two corners, with its centre between them
+    CORNERS = '''()=>{const b=[...T.B.values()].find(b=>b.g),c=Math.cos(b.ang),s=Math.sin(b.ang),P=[...b.sh].map((v,i)=>{const t=i/96*Math.PI*2,q=v*b.r;return [(Math.cos(t)*c-Math.sin(t)*s)*q/b.r,(Math.cos(t)*s+Math.sin(t)*c)*q]}),
+      m=Math.max(...P.map(p=>p[1])),l=P.filter(p=>p[1]>m-b.r*.02).map(p=>p[0]);return [Math.min(...l),Math.max(...l)]}'''
+    s = Screen(b, setup=NEST)
+    for a in (.09, .27, .45, .63, .8, .99):
+        s.js("a=>{const b=[...T.B.values()].find(b=>b.g);b.ang=a;b.va=b.vx=0;b.x=440;b.y-=120}", a)
+        s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))")
+        s.wait(4500)
+        lo, hi = s.js(CORNERS)
+        check(f"dropped at {a}, stands firmly", lo < -.03 and hi > .03, (lo, hi))
+
+    # balls feel each other: a light push does not let one into another
+    s = Screen(b, setup=FLAT, wait=4500)
+    x, y, r = s.spot("Alpha"); X, Y, R = s.spot("Gamma")
+    d = math.hypot(X - x, Y - y); go = d - r - R + 14
+    s.down(x, y)
+    for i in range(1, 41):
+        s.move(x + (X - x) / d * go * i / 40, y + (Y - y) / d * go * i / 40); s.wait(15)
+    s.wait(400)
+    x, y, r = s.spot("Alpha"); X2, Y2, R = s.spot("Gamma")
+    check("a light push meets resistance", math.hypot(X2 - x, Y2 - y) > (r + R) * .85 and len(s.tasks()) == 4)
+    check("and moves the other ball a little", 0 < abs(X2 - X) < 60, X2 - X)
+    s.up()
     b.close()
 finish()

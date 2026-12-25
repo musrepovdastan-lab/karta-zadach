@@ -8,6 +8,8 @@ These came from using the app. Do not undo them while changing something else.
 
 - **Physics is bouncy, a little calmer than the first version, never jerky.** Shapes rotate, and their contents move when the shape moves.
 - **Walls hold.** A ball inside a shape moves up to the edge, then the shape follows. Leaving, entering and combining happen only after a deliberate hold with a filling ring.
+- **Shapes have weight without losing bounce.** They touch the floor with their real corners and fall over until they stand on two. A shape being pulled follows with a limited force. If something looks weightless, look at contacts and forces first, not at gravity or bounce.
+- **Balls feel each other.** Slow push: resistance, then the ball goes in. Fast one: the other ball is knocked away. Balls themselves are not jelly, only shapes are, slightly.
 - **Group names are always visible,** along the rim. Task names are visible wherever they fit.
 - **No ceiling** at the top of the field.
 - **Top-level shapes have different colors.** A shape taken out of another one gets its own color.
@@ -16,6 +18,12 @@ These came from using the app. Do not undo them while changing something else.
 - **Never lose data.** Practice in the tour is not saved; an existing map is put aside and comes back.
 - **The look is flat, bold and toy-like.** No generic cards, gradients or shadows.
 - Everything in the repository is in English. The interface is in English, Russian and Kazakh: every new string needs all three in `DICT`.
+
+## Updates
+
+`BUILD_NUMBER` (the run number of the workflow) goes into the page and into `version.json`. The site opens the newest page anyway; an open page, the Android app and the single file compare their number with `version.json`. The Android shell downloads the page, checks its hash and keeps it while it is newer than the APK; a page that fails to start twice is dropped. If the page needs something new from the shell, raise `NATIVE` in `MainActivity.java` and `MIN_NATIVE` in `build.py`: older apps will then ask to download the APK.
+
+Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, the application id or the signing key: the tasks live under them.
 
 ## Things that have broken before
 
@@ -31,6 +39,7 @@ These came from using the app. Do not undo them while changing something else.
 ```
 python3 tests/gestures.py   # tapping, combining, pulling out
 python3 tests/tour.py       # the whole tour, then replay over an existing map
+python3 tests/update.py     # from one version to the next, tasks in place
 python3 tests/sync.py       # two devices, offline edits, QR code, large maps
 ```
 

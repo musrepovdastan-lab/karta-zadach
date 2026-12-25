@@ -3,6 +3,7 @@ package io.github.musrepovdastanlab.taskmap;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -16,14 +17,31 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import org.json.JSONObject;
 
-/** Shows the page stored inside the app. The page itself goes online only for sync, over WebSocket. */
+/**
+ * Shows the page stored inside the app. The page itself goes online only for sync, over WebSocket.
+ * New versions of the page are downloaded from the site and checked by hash, so the APK rarely has to be reinstalled.
+ * The address of the page never changes, and neither does the place where the browser engine keeps its data.
+ */
 public class MainActivity extends Activity {
     private static final String HOST = "taskmap.local";
     private static final int OPEN = 1, SAVE = 2, CAMERA = 3;
+    /** Version of this shell. Raise it together with MIN_NATIVE in build.py when the page needs something new from it. */
+    private static final int NATIVE = 2;
+    private static final String SITE = "https://musrepovdastan-lab.github.io/task-map/";
+    private static final String APK = "https://github.com/musrepovdastan-lab/task-map/releases/latest/download/task-map.apk";
     private WebView web;
     private ValueCallback<Uri[]> picker;
     private String toSave;
@@ -32,6 +50,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        choosePage();
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.ground));
         setContentView(web);
@@ -49,7 +68,7 @@ public class MainActivity extends Activity {
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 if (HOST.equals(r.getUrl().getHost()) && "/".equals(r.getUrl().getPath())) {
                     try {
-                        return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                        return new WebResourceResponse("text/html", "utf-8", openPage());
                     } catch (IOException e) { /* falls through to the empty reply */ }
                 }
                 return new WebResourceResponse("text/plain", "utf-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
@@ -92,7 +111,102 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/");
     }
 
+    private SharedPreferences prefs() { return getSharedPreferences("page", MODE_PRIVATE); }
+
+    private File pageFile() { return new File(getFilesDir(), "page.html"); }
+
+    private int apkBuild() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0;
+        }
+    }
+
+    /** A downloaded page is used while it is newer than the APK. If it failed to start twice, the page from the APK comes back. */
+    private void choosePage() {
+        SharedPreferences p = prefs();
+        int build = p.getInt("build", 0), tries = p.getInt("tries", 0);
+        if (build == 0) return;
+        if (build <= apkBuild() || tries >= 2 || !pageFile().exists()) {
+            p.edit().putInt("build", 0).putInt("tries", 0).commit();
+            pageFile().delete();
+        } else {
+            p.edit().putInt("tries", tries + 1).commit();
+        }
+    }
+
+    private InputStream openPage() throws IOException {
+        if (prefs().getInt("build", 0) > 0 && pageFile().exists()) return new FileInputStream(pageFile());
+        return getAssets().open("index.html");
+    }
+
+    private static byte[] download(String url, int limit) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(15000);
+        c.setReadTimeout(30000);
+        c.setUseCaches(false);
+        try (InputStream in = c.getInputStream()) {
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[16384];
+            for (int n; (n = in.read(buf)) > 0; ) {
+                out.write(buf, 0, n);
+                if (out.size() > limit) throw new IOException("Too large");
+            }
+            return out.toByteArray();
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private void tell(String js) { runOnUiThread(() -> web.evaluateJavascript(js, null)); }
+
+    private synchronized void lookForUpdate() {
+        try {
+            JSONObject v = new JSONObject(new String(download(SITE + "version.json?t=" + System.currentTimeMillis(), 10000), StandardCharsets.UTF_8));
+            int build = v.getInt("build"), have = Math.max(apkBuild(), prefs().getInt("build", 0));
+            if (build > have && v.getInt("minNative") > NATIVE) {
+                tell("window.taskMapUpdate&&window.taskMapUpdate(" + build + ",true)");
+                return;
+            }
+            if (build > have) {
+                byte[] page = download(SITE + "index.html?b=" + build, 8000000);
+                StringBuilder hash = new StringBuilder();
+                for (byte b : MessageDigest.getInstance("SHA-256").digest(page)) hash.append(String.format("%02x", b));
+                if (!hash.toString().equals(v.getString("sha256"))) throw new IOException("Wrong hash");
+                File tmp = new File(getFilesDir(), "page.tmp");
+                try (FileOutputStream out = new FileOutputStream(tmp)) {
+                    out.write(page);
+                    out.getFD().sync();
+                }
+                if (!tmp.renameTo(pageFile())) throw new IOException("Cannot save");
+                prefs().edit().putInt("build", build).putInt("tries", 0).commit();
+                have = build;
+            }
+            tell("window.taskMapFound&&window.taskMapFound(" + have + ")");
+        } catch (Exception e) {
+            tell("window.taskMapFound&&window.taskMapFound(-1)");
+        }
+    }
+
     private class Bridge {
+        /** The page has started, so it is good. */
+        @JavascriptInterface
+        public void ready() { prefs().edit().putInt("tries", 0).apply(); }
+
+        @JavascriptInterface
+        public void check() { new Thread(MainActivity.this::lookForUpdate).start(); }
+
+        @JavascriptInterface
+        public void download() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(APK)));
+                } catch (RuntimeException e) { /* no browser */ }
+            });
+        }
+
         @JavascriptInterface
         public void save(String name, String text) {
             runOnUiThread(() -> {

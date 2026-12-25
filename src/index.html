@@ -115,6 +115,7 @@ canvas{position:absolute;right:0;bottom:0;touch-action:none;-webkit-touch-callou
 .two{display:flex;flex-wrap:wrap;gap:6px}.two .b{flex:1 1 auto;padding:0 14px}.nt{font-size:15px;line-height:1.35;margin-bottom:8px}#s-st{font-weight:650;text-align:center}
 #qr{background:#fff;border-radius:28px;padding:18px;width:min(100%,250px);margin:12px auto 12px;box-shadow:0 0 0 3px #1b1a22}#qr svg{display:block;width:100%;height:auto}
 /* ---------- tour ---------- */
+.tour #nu{display:none}#nu{box-shadow:0 0 0 3px var(--bg)}#ver{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:15px;color:var(--dim)}#ver .b{color:var(--ink)}
 .tour>header,.tour>#wall,.tour .up,.tour #zm,.tour #hint,.tour #gb,.sand #qf{display:none!important}#app.tour{grid-template:auto minmax(0,1fr) 0 0/0 minmax(0,1fr);grid-template-areas:"h f" "t f"}#app.tour.ph{grid-template:0 minmax(0,1fr) 0 0/minmax(0,1fr);grid-template-areas:"h" "f" "w" "t"}
 #tr{position:absolute;inset:0 0 auto;z-index:4;padding:22px 36px 0;pointer-events:none;color:var(--ink)}.sand #tr{color:#1b1a22}#tr button{pointer-events:auto}
 .tb{display:flex;align-items:center;gap:8px;min-height:44px}#tp{flex:1;display:flex;gap:9px;align-items:center}#tp svg{width:24px;height:24px;overflow:visible;flex:none}#tp path{fill:currentColor;opacity:.2;transition:opacity .3s}#tp .ok path{opacity:1}
@@ -153,9 +154,10 @@ dialog h2{font:700 20px/1.2 Unbounded,Onest,sans-serif;margin-bottom:8px}dialog 
     <button class="b" id="sh2" style="margin-top:8px;width:100%">Replay the tour</button>
     <fieldset id="bkp"><legend>Backup and transfer</legend><p id="sn" class="nt" hidden>Tasks are kept on this device. Use sync or make a copy for another one.</p><div class="two"><button class="b" id="cpy">Copy tasks</button><button class="b" id="dl" hidden>Download file</button><button class="b" id="of">Open file</button></div>
     <div class="im"><textarea id="im" rows="1" aria-label="Or paste a copy" placeholder="Or paste a copy"></textarea><button class="b" id="ld">Load</button></div><input type="file" id="fl" accept=".json,application/json,text/plain" hidden></fieldset>
-    <button class="b m" id="inst" style="margin-top:12px;width:100%" hidden>Install the app</button></div>
+    <button class="b m" id="inst" style="margin-top:12px;width:100%" hidden>Install the app</button>
+    <div id="ver" hidden><span id="vn"></span><button class="b" id="vc">Check for updates</button></div></div>
   <div id="tr" hidden><div class="tb"><div id="tp" aria-hidden="true"></div><button class="b" id="tl"></button><button class="b" id="tx">Skip</button></div><h2 id="th" aria-live="polite"></h2><p id="ts"></p></div>
-  <p id="hint" role="status"></p><div class="dn"><div id="card" hidden></div><button class="b" id="tn" hidden></button><form id="qf"><input id="q" aria-label="New task" placeholder="New ball" autocomplete="off" maxlength="300"><button class="b m">Drop</button></form></div>
+  <p id="hint" role="status"></p><div class="dn"><button class="b m" id="nu" hidden></button><div id="card" hidden></div><button class="b" id="tn" hidden></button><form id="qf"><input id="q" aria-label="New task" placeholder="New ball" autocomplete="off" maxlength="300"><button class="b m">Drop</button></form></div>
 </section>
 <div id="wall" role="separator" tabindex="0" aria-label="Border between the list and the map" aria-controls="tree" title="Drag to resize. Tap to hide or bring back the list"><svg class="g" viewBox="0 0 20 20"><path d="M4 5h12M4 10h12M4 15h8"/></svg></div>
 <dialog id="lk"><h2>Link this device?</h2><p>Tasks from both devices will be combined. Connect only if the code is from your own device: its owner will see everything here.</p><div class="two"><button class="b m" id="lk-y">Connect</button><button class="b" id="lk-n">Not now</button></div></dialog>
@@ -358,12 +360,20 @@ const DICT=[
 ["Pack a bag", "Собрать рюкзак", "Рюкзак жинау"],
 ["This is your map. The list on the left is the same tasks as a tree", "Это твоя карта. Слева те же задачи, только деревом", "Бұл сенің картаң. Сол жақта дәл сол тапсырмалар ағаш түрінде"],
 ["This is your map. The “Tree” tab has the same tasks as a list", "Это твоя карта. Во вкладке «Дерево» те же задачи списком", "Бұл сенің картаң. «Ағаш» қойындысында сол тапсырмалар тізім түрінде"],
-["This is your map. Write the first task below", "Это твоя карта. Впиши первую задачу внизу", "Бұл сенің картаң. Төменге бірінші тапсырманы жаз"]];
+["This is your map. Write the first task below", "Это твоя карта. Впиши первую задачу внизу", "Бұл сенің картаң. Төменге бірінші тапсырманы жаз"],
+["New version. Update", "Новая версия. Обновить", "Жаңа нұсқа. Жаңарту"],
+["New version. Download", "Новая версия. Скачать", "Жаңа нұсқа. Жүктеп алу"],
+["Check for updates", "Проверить обновления", "Жаңартуды тексеру"],
+["Checking…", "Проверяю…", "Тексерілуде…"],
+["You have the latest version", "У тебя последняя версия", "Сенде соңғы нұсқа"],
+["Could not check. Is there internet?", "Не получилось проверить. Есть интернет?", "Тексеру мүмкін болмады. Интернет бар ма?"],
+["Updated. Your tasks are in place", "Обновлено. Все задачи на месте", "Жаңартылды. Тапсырмаларың орнында"],
+["Version {}", "Версия {}", "{} нұсқасы"]];
 const TR={ru:new Map(DICT.map(d=>[d[0],d[1]])),kk:new Map(DICT.map(d=>[d[0],d[2]]))};let lang=[store.get('lang'),document.documentElement.lang,'en'].find(l=>['en','ru','kk'].includes(l));
 const _t=s=>lang==='en'?s:TR[lang].get(s)??s,_f=(s,v)=>_t(s).replace('{}',()=>v);
-const statics=[];{const skip=new Set(['st','zv','hint','rows','card','qr','s-st','th','ts','tp','tl','tn']),w=e=>{for(const a of['aria-label','title','placeholder'])if(e.hasAttribute(a))statics.push([e,a,e.getAttribute(a)]);if(skip.has(e.id))return;for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim())statics.push([n,'',n.data.trim()]);else if(n.nodeType===1)w(n)};w(app)}
+const statics=[];{const skip=new Set(['st','zv','hint','rows','card','qr','s-st','th','ts','tp','tl','tn','nu','vn']),w=e=>{for(const a of['aria-label','title','placeholder'])if(e.hasAttribute(a))statics.push([e,a,e.getAttribute(a)]);if(skip.has(e.id))return;for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim())statics.push([n,'',n.data.trim()]);else if(n.nodeType===1)w(n)};w(app)}
 function paintLang(){document.documentElement.lang=lang;for(const [n,a,s] of statics)a?n.setAttribute(a,_t(s)):n.data=_t(s)}
-function setLang(v){if(tour)setTimeout(tourText);const was=lang;for(const n of N.values())if(n.src)n.same=n.t===_t(n.src);lang=v;store.set('lang',v);paintLang();for(const n of N.values())if(n.src){if(n.same)n.t=_t(n.src);delete n.same}status(stat);$('gb')?.remove();for(const e of els.values())e.remove();els.clear();told.clear();hintBase();render()}
+function setLang(v){if(tour)setTimeout(tourText);const was=lang;for(const n of N.values())if(n.src)n.same=n.t===_t(n.src);lang=v;store.set('lang',v);paintLang();for(const n of N.values())if(n.src){if(n.same)n.t=_t(n.src);delete n.same}status(stat);showNew();$('vn').relang?.();$('gb')?.remove();for(const e of els.values())e.remove();els.clear();told.clear();hintBase();render()}
 // Colors: [shape, ball, deep, night ground]
 const PAL=[['#ff5c3c','#ffe3da','#5a1204','#2c120c'],['#4b5dff','#e1e5ff','#0e1870','#12152f'],['#ff9f1f','#ffefd3','#532c00','#2b1b08'],['#9468ff','#ece4ff','#2c0b78','#1d1433'],['#17a85a','#d8f7e2','#003a1c','#0b2417'],['#ff80bf','#ffe4f2','#630439','#30111f'],['#36b4f0','#dbf3ff','#00344f','#0b2230'],['#b5d62a','#f3fbd2','#323d00','#1f240a']];
 const INK='#1b1a22',YEL='#ffe23d';
@@ -414,9 +424,9 @@ function mark(id){if(example)return;if(local){const t=tick(),n=N.get(id);if(n){n
 const keepLocal=()=>{spare.put();return store.set('gone',[...gone])&&store.set('local',[...N.values()])};
 // A second copy in IndexedDB. Chromium sometimes gives a page opened from a file an empty localStorage after a reload;
 // then the map comes back from here. Both copies are merged by time stamps, so neither can undo the other.
-const KEEP=['tour','sync','dev','lang'],spare={
+const KEEP=['tour','sync','dev','lang','build'],spare={
   open(){return this.db||(this.db=new Promise((ok,no)=>{const q=indexedDB.open('task-map',1);q.onupgradeneeded=()=>q.result.createObjectStore('copy');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>no(q.error)}))},
-  async put(){const v={v:1,t:[...N].map(([id,n])=>row(id,n)),g:[...gone],x:Object.fromEntries(KEEP.map(k=>[k,store.get(k)]))};try{(await this.open()).transaction('copy','readwrite').objectStore('copy').put(v,'map')}catch{}},
+  async put(){if(example&&!stash)return;const v={v:1,t:[...(stash||N)].map(([id,n])=>row(id,n)),g:[...gone],x:Object.fromEntries(KEEP.map(k=>[k,store.get(k)]))};try{(await this.open()).transaction('copy','readwrite').objectStore('copy').put(v,'map')}catch{}},
   async get(){try{return await Promise.race([this.open().then(d=>new Promise((ok,no)=>{const q=d.transaction('copy').objectStore('copy').get('map');q.onsuccess=()=>ok(q.result);q.onerror=no})),new Promise(ok=>setTimeout(ok,1500))])||null}catch{return null}}};
 async function flush(){if(working)return;
   if(local){const ok=keepLocal();if(ok)dirty.clear();status(ok?'Saved':'Not saved: browser storage is blocked or full');return shared()}
@@ -461,7 +471,7 @@ let VS=1;const rimOf=n=>{const w=n.p?31:36;return w*Math.max(1,Math.min(2,(n.p?1
 const tally=n=>{const l=leaves(n);return !l.length?_t('empty'):isDone(n)?_t('done'):l.filter(x=>x.d).length+'/'+l.length};
 let need=new Map(),FK=1,FS='',tight=0;
 function innerR(n){if(need.has(n.id))return need.get(n.id);const t=shapeOf(n),w=rimOf(n),A=area(t),q=minR(t);let s=0,mx=0,m2=0;for(const k of ch(n.id)){const g=isG(k),r=g?innerR(k):k.d?13:fit(k.t).r;s+=(r+3)**2*(g?area(shapeOf(k))*1.08:1);if(r>mx){m2=mx;mx=r}else m2=Math.max(m2,r)}
-  mctx.font=rimFont(w/1.75,n.p);const tw=mctx.measureText((n.t||_t('Untitled')).slice(0,34)+'  '+tally(n)).width;const r=Math.max(n.p?70:92,Math.sqrt(s/(.56*A))+w/Math.sqrt(A),m2?(mx+m2+5)*2/(q+1)+w:0,(mx+4+w)/q,tw/2.5+w*.5);need.set(n.id,r);return r}
+  mctx.font=rimFont(w/1.75,n.p);const tw=mctx.measureText((n.t||_t('Untitled')).slice(0,34)+'  '+tally(n)).width;const r=Math.max(n.p?70:92,Math.sqrt(s/(.47*A))+w/Math.sqrt(A),m2?(mx+m2+5)*2.24/(q+1)+w:0,(mx+4+w)/q,tw/2.5+w*.5);need.set(n.id,r);return r}
 function wake(){idle=0;quiet=0;if(!raf){last=performance.now();raf=requestAnimationFrame(frame)}}
 // Brings bodies in line with the data: sizes, new balls, popped ones, moved ones
 function sync(first){
@@ -495,7 +505,7 @@ let ac=null,sound=!!store.get('sound');function tone(f,l){if(!sound)return;try{a
 
 /* Physics: contacts are collected once a step, velocities are solved with accumulated impulses,
    and overlap is removed softly and separately, so a pile rests calmly. All speeds are in screen pixels. */
-let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const DRAG=.35,BMIN=120,VMAX=1700;
+let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const DRAG=.35,BMIN=120,VMAX=1700,TOW=46;
 const segN=(x1,y1,x2,y2,px,py)=>{const ex=x2-x1,ey=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*ex+(py-y1)*ey)/(ex*ex+ey*ey||1)));return[x1+ex*t,y1+ey*t]};
 function world(b,r,m=0){const w=b.w||(b.w=new Float32Array(NP*2)),c=Math.cos(b.ang),s=Math.sin(b.ang);for(let i=0;i<NP;i++){const q=b.sh[i]*r-m;w[i*2]=(CS[i]*c-SN[i]*s)*q;w[i*2+1]=(CS[i]*s+SN[i]*c)*q}return w}
 const idx=(b,x,y)=>((Math.round((Math.atan2(y,x)-b.ang)/TAU*NP)%NP)+NP)%NP;
@@ -514,8 +524,8 @@ function pair(a,b,gap,out){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
 const wd=new Float32Array(NP),wn=new Float32Array(NP*2);
 function wallShape(b,C,rw,w,gap,K){const v=b.w;for(let i=0;i<NP;i++){const x=b.x+v[i*2],y=b.y+v[i*2+1],e=Math.hypot(x,y)||.01,f=(((Math.atan2(y,x)-C.ang)/TAU*NP)%NP+NP)%NP,k=Math.floor(f)%NP,k1=(k+1)%NP,t=f-Math.floor(f),R=(C.sh[k]*(1-t)+C.sh[k1]*t)*C.R-rw,a=(k+NP-1)%NP,c=(k+2)%NP,tx=w[c*2]-w[a*2],ty=w[c*2+1]-w[a*2+1],l=Math.hypot(tx,ty)||1,nx=-ty/l,ny=tx/l;wn[i*2]=nx;wn[i*2+1]=ny;wd[i]=(e-R)*Math.max(.35,-(nx*x+ny*y)/e)}
   const o=[];for(let i=0;i<NP;i++)if(wd[i]>-gap&&wd[i]>=wd[(i+NP-1)%NP]&&wd[i]>wd[(i+1)%NP])o.push(i);o.sort((a,c)=>wd[c]-wd[a]);for(const i of o.slice(0,4))K.push({b,C,x:wn[i*2],y:wn[i*2+1],d:wd[i],bx:v[i*2],by:v[i*2+1],wx:b.x+v[i*2],wy:b.y+v[i*2+1]})}
-// Resting on the floor: a weighted contact point, without jumps between neighbours
-function foot(b){const w=b.w;let m=-1e9;for(let i=0;i<NP;i++)if(w[i*2+1]>m)m=w[i*2+1];const tol=b.r*.05;let s=0,x=0;for(let i=0;i<NP;i++){const q=w[i*2+1]-m+tol;if(q>0){s+=q*q;x+=q*q*w[i*2]}}return[m,x/s]}
+// A flat wall (floor or side) touches a shape at its real corners. With true lever arms the weight itself tips it over until it stands on two of them.
+function flat(b,nx,ny,D,gap,K,floor){const w=b.w,H=i=>-(w[i*2]*nx+w[i*2+1]*ny),o=[];for(let i=0;i<NP;i++){const h=H(i);if(D+h>-gap&&h>=H((i+NP-1)%NP)&&h>H((i+1)%NP))o.push([D+h,i])}o.sort((a,c)=>c[0]-a[0]);for(const [d,i] of o.slice(0,3))K.push({b,x:nx,y:ny,d,floor,edge:1,bx:w[i*2],by:w[i*2+1]})}
 const jelly=b=>{if(!b.u){b.u=new Float32Array(NP);b.uv=new Float32Array(NP)}return b};
 function poke(b,a,amp,wd=.38){if(!b?.g||calm||!jellyOn)return;jelly(b);const k=idx(b,Math.cos(a),Math.sin(a)),m=Math.ceil(wd*2.6/TAU*NP);for(let i=-m;i<=m;i++){const q=i/NP*TAU/wd;b.uv[(k+i+NP)%NP]+=amp*Math.exp(-q*q)}}
 function wobble(el){let m=0;for(const b of B.values()){if(!b.u||!b.g)continue;const u=b.u,v=b.uv,n=3,h=Math.min(el,.03)/n,d=Math.exp(-5.2*h);for(let t=0;t<n;t++){let a=u[NP-1];const f=u[0];for(let i=0;i<NP;i++){const c=u[i],z=i<NP-1?u[i+1]:f;v[i]=(v[i]+((a+z-2*c)*2600-c*430)*h)*d;a=c}for(let i=0;i<NP;i++){u[i]=Math.max(-.16,Math.min(.34,u[i]+v[i]*h))}}
@@ -527,19 +537,19 @@ function aim(){const b=hand.b,S=scr(b.p);if(!S)return;hand.S=S;let ox,oy;if(b.g)
 const nameOf=id=>N.get(id)?.t||_t('Untitled');
 // Gate: hold at the edge and it opens, into a neighbour if the shapes touch, otherwise outward.
 function gate(el,t){const b=hand?.b;if(!b)return;const G=hand,S=scr(b.p);if(!S)return;
-  {const dx=G.x-G.px,dy=G.y-G.py,d=Math.hypot(dx,dy),q=Math.exp(-d/45);G.px=G.x;G.py=G.y;G.tx=G.tx*q+dx;G.ty=G.ty*q+dy;G.sp+=(d/el-G.sp)*(1-Math.exp(-el*12));G.soft=!b.g&&(G.sp<190||tour?.sand&&tour.now.may==='mix')}
+  {const dx=G.x-G.px,dy=G.y-G.py,d=Math.hypot(dx,dy),q=Math.exp(-d/45);G.px=G.x;G.py=G.y;G.tx=G.tx*q+dx;G.ty=G.ty*q+dy;G.sp+=(d/el-G.sp)*(1-Math.exp(-el*12));}
   if(Math.hypot(G.x-G.qx,G.y-G.qy)>14){if(G.lock&&b.g){G.ox=(G.x-S.x)/S.s-b.x;G.oy=(G.y-S.y)/S.s-b.y;G.a0=b.ang}G.qx=G.x;G.qy=G.y;G.lock=false;G.go=null;G.gp=-.35;G.st=0}else G.st=(G.st||0)+el;
   const m=Math.hypot(G.tx,G.ty)||1,ux=G.tx/m,uy=G.ty/m,P=b.p?B.get(b.p):null,PS=P&&scr(b.p),fin=!P||inShape(P,PS.x,PS.y,P.R*PS.s,G.x,G.y),under=beneath(G.x,G.y,b.id),tow=P&&b.p!==cur&&P.pull;
   const press=P&&b.pn&&t-b.pt<300,out=press?-(ux*b.pn.x+uy*b.pn.y):-1;let to=null,nx=0,ny=0,al=.55,mix=null;const far=Math.hypot(G.ex,G.ey)*cam().z,rest=G.st>.4; // rest: the finger has stopped, so this is a decision and not a passing move
-  let over=null;if(!b.g&&!b.done&&fin)for(const n of ch(b.p)){const o=B.get(n.id);if(o&&o!==b&&!o.g&&!o.done&&Math.hypot(G.x-S.x-o.x*S.s,G.y-S.y-o.y*S.s)<o.r*S.s*1.1)over=n.id}
-  G.lift=!!over;if(over){G.soft=true;G.cat=null} // finger over another task: the ball is lifted and floats over groups
+  let over=null;if(!b.g&&!b.done&&fin)for(const n of ch(b.p)){const o=B.get(n.id);if(o&&o!==b&&!o.g&&!o.done&&G.in.has(n.id)&&Math.hypot(G.x-S.x-o.x*S.s,G.y-S.y-o.y*S.s)<o.r*S.s*1.1)over=n.id}
+  G.lift=!!over;if(over)G.cat=null; // finger over another task: the ball is lifted and floats over groups
   // finger over the shape being touched: it brakes and waits for the guest instead of running away
   G.cat=null;G.bump=false;if(b.g)for(const c of G.near.values())if(t-c.t<250)G.bump=true;
   if(under&&fin&&!tow&&!G.lock&&(b.g||G.sp<150))for(const [id,c] of G.near)if(t-c.t<450&&N.has(id)&&inside(id,under)&&!inside(b.id,id))G.cat=id;
   // a neighbour in the same shape: only when pulled toward it
   if(fin&&!tow&&!over)for(const [id,c] of G.near){if(t-c.t>450||!N.has(id)||inside(b.id,id))continue;const q=under&&inside(id,under)?2:under&&under!==b.p&&!inside(under,b.p)||Math.hypot(G.ex,G.ey)*cam().z>70?-1:ux*c.x+uy*c.y;if(q>al&&q>out){al=q;to=id;nx=c.x;ny=c.y}}
   // a ball on top of a ball: merge into a group
-  if(to==null&&!b.g&&!b.done&&fin&&(over||!tow&&far<60)&&!(press&&out>.6&&!over)){let best=1e9;for(const n of ch(b.p)){const o=B.get(n.id);if(!o||o===b||o.g||o.done)continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<Math.max(o.r,b.r)*.85&&d<best){best=d;mix=n.id}}if(mix)to='+'+mix}
+  if(to==null&&!b.g&&!b.done&&fin&&(over||!tow&&far<60)&&!(press&&out>.6&&!over)){let best=1e9;for(const n of ch(b.p)){const o=B.get(n.id);if(!o||o===b||o.g||o.done)continue;const d=Math.hypot(o.x-b.x,o.y-b.y);if(d<Math.max(o.r,b.r)*(over===n.id?1.15:.85)&&d<best){best=d;mix=n.id}}if(mix)to='+'+mix}
   // outward, or straight into another shape if the finger is already over it
   if(to==null&&press&&!over&&(!fin||(out>.3||rest&&-(G.ex*b.pn.x+G.ey*b.pn.y)>.3*Math.hypot(G.ex,G.ey))&&(far<45||rest))){nx=-b.pn.x;ny=-b.pn.y;to=N.get(b.p).p||'';if(b.p!==cur&&under&&!inside(under,b.p))for(const X of chain().slice(1))for(const [id,c] of X.near||[])if(t-c.t<300&&inside(id,under)&&!inside(b.id,id))to=id;if(G.go!=null&&G.go[0]!=='+'&&G.gp>.15&&(!G.go||N.has(G.go)))to=G.go}
   if(to!=null&&!may(to[0]==='+'?'mix':'out'))to=null;
@@ -561,20 +571,26 @@ function pass(to,nx,ny){const b=hand.b,S=scr(b.p),old=b.p?B.get(b.p):null;let X=
   else if(D&&to!==old?.p){const m=px*2+(old?old.rw*S.s:0)+D.rw*T.s;X+=nx*(old?m:px+D.rw*T.s);Y+=ny*(old?m:px+D.rw*T.s)}else{X+=nx*(px*2+(old?.rw||0)*S.s+4);Y+=ny*(px*2+(old?.rw||0)*S.s+4)}
   const k=S.s/T.s;b.x=(X-T.x)/T.s;b.y=(Y-T.y)/T.s;if(to&&b.g)[b.x,b.y]=freeSpot(to,b.id,b.r*k,b.x,b.y);b.r=px/T.s;b.vx=b.vy=0;b.lx=b.ly=0;b.pn=null;b.pull=null;b.put=1;hand.ox*=k;hand.oy*=k;hand.lock=true;hand.go=null;hand.gp=-.35;hand.near.clear();
   if(old){old.pull=null;poke(old,Math.atan2(ny,nx),1.6,.4)}if(D)poke(D,Math.atan2(-ny,-nx),-1.8,.45);tone(520,.09);store.set('moved',1);moveTo(b.id,to,1e9);hand.S=scr(b.p);say(to?_f('Now in “{}”',nameOf(to)):_t('Now on its own'))}
+// Balls feel each other. A slow push meets resistance: the balls sink in a little, the other one gives way a little,
+// and only a stronger push lets the ball in, which is how groups are made. A fast one simply knocks the other away.
+const PUSH=26;function press2(c,o,dr,sc){if(!o.held)return;const s=c.b===dr?-1:1,e=(hand.ex*c.x+hand.ey*c.y)*s*cam().z;if(e>PUSH){hand.in.add(o.id);const a=Math.atan2(c.y,c.x);for(const q of[o,dr]){q.sqT=Math.max(q.sqT,.09);q.sa=a}c.d=-1e3;return}if(e>0){c.d-=Math.min(o.r,dr.r)*.26*e/PUSH;const v=e*1.6/sc*s-(o.vx*c.x+o.vy*c.y);if(v*s>0){o.vx+=c.x*v;o.vy+=c.y*v}}}
 function solve(cid,gx,gy,h,sc){
   const L=ch(cid).map(n=>B.get(n.id)).filter(Boolean),C=cid?B.get(cid):null,dr=hand?.b||null,K=[],gap=2/sc,vm=VMAX/sc,dmp=Math.exp(-DRAG*h);
+  if(dr&&!dr.g){if(!hand.in){hand.in=new Set();for(const o of L)if(o!==dr&&!o.g&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r-3)hand.in.add(o.id)}else for(const id of hand.in){const o=B.get(id);if(!o||o.p!==dr.p||Math.hypot(o.x-dr.x,o.y-dr.y)>o.r+dr.r+1)hand.in.delete(id)}
+    for(const o of L)o.held=o!==dr&&!o.g&&!o.done&&!hand.in.has(o.id)&&(hand.sp<430||tour?.sand)&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r+4/sc}
   const link=hand?chain():[];for(const b of L){b.pw=!!b.pn;b.pn=null}
-  for(const b of L){b.im=1/(b.r*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:1));
+  for(const b of L){b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r)*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:hand&&b.held?200:1));if(hand&&b.held){const k=Math.exp(-14*h);b.vx*=k;b.vy*=k}
     if(b===dr){const k=1-Math.exp(-h*30),lim=Math.min(1,(hand.cat?14:hand.bump?28:b.pw?45:110)/(Math.hypot(hand.ex,hand.ey)||1)),fx=(hand.ex*lim/sc*16-b.vx)*k,fy=(hand.ey*lim/sc*16-b.vy)*k;b.vx+=fx;b.vy+=fy;
       if(b.g){const F=fy-GRAV/sc*h;b.va+=Math.max(-.6,Math.min(.6,(hand.lx*F-hand.ly*fx)/(b.r*b.r)*1.3))+(b.vx/b.r*.45-b.va)*Math.min(1,1.6*h)}}
-    else if(hand?.cat===b.id){const k=Math.exp(-13*h);b.vx*=k;b.vy*=k;b.va*=k}
+    else if(hand&&(hand.cat===b.id||hand.go==='+'+b.id||hand.in?.has(b.id)&&hand.lift)){const k=Math.exp(-13*h);b.vx*=k;b.vy*=k;b.va*=k}
     else{b.vx=(b.vx+gx*h)*dmp;b.vy=(b.vy+gy*h)*dmp;
-      if(b.pull){const q=b.pull,f=Math.max(0,q.f*13/sc-(b.vx*q.x+b.vy*q.y))*(1-Math.exp(-h*22)),t=(b.vy*q.x-b.vx*q.y)*(1-Math.exp(-h*2.5));b.vx+=q.x*f+q.y*t;b.vy+=q.y*f-q.x*t;const m=b.r/b.R;b.va+=Math.max(-.35,Math.min(.35,(q.ax*q.y-q.ay*q.x)*m*f/(b.r*b.r)*.55))}}
+      const q=b.pull,e=1-Math.exp(-h*14),T=b.tow||(b.tow={x:0,y:0,ax:0,ay:0});if(q||T.x||T.y){T.x+=((q?q.x*q.f:0)-T.x)*e;T.y+=((q?q.y*q.f:0)-T.y)*e;if(q){T.ax+=(q.ax-T.ax)*e;T.ay+=(q.ay-T.ay)*e}
+        const F=Math.hypot(T.x,T.y);if(F<.4&&!q)T.x=T.y=0;else{const x=T.x/F,y=T.y/F,a=Math.min(F*TOW,GRAV*2.6)/sc*h,v=Math.max(0,b.vx*x+b.vy*y),k=Math.min(a,v*9*h);b.vx+=x*(a-k);b.vy+=y*(a-k);const t=(b.vy*x-b.vx*y)*(1-Math.exp(-h*2.2));b.vx+=y*t;b.vy-=x*t;const m=b.r/b.R;b.va+=(T.ax*y-T.ay*x)*m*(a-k)/(b.r*b.r)*1.1;b.va*=Math.exp(-1.8*h)}}}
     const v=Math.hypot(b.vx,b.vy);if(v>vm){b.vx*=vm/v;b.vy*=vm/v}
     if(b.g){b.va*=Math.exp(-.55*h);b.va=Math.max(-10,Math.min(10,b.va));world(b,b.r)}}
-  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(hand?.soft&&(a===dr&&(!b.g||hand.lift)||b===dr&&(!a.g||hand.lift)))continue;const z=K.length;pair(a,b,gap,K);if(link.length&&K.length>z){const c=K[z],t=performance.now();for(const [m,o,q] of [[a,b,1],[b,a,-1]])if(o.g&&link.includes(m)&&!link.includes(o)){const v={t,x:c.x*q,y:c.y*q};if(m===dr)hand.near.set(o.id,v);else(m.near||(m.near=new Map())).set(o.id,v)}}}
-  if(!C)for(const b of L){let f=b.r,l=b.r,r=b.r,cx=0;if(b.g){[f,cx]=foot(b);l=sup(b,Math.PI);r=sup(b,0)}
-    const d=b.y+f-FL;if(d>-gap)K.push({b,x:0,y:-1,d,floor:1,cx});const m=side();if(l-b.x-m>-gap)K.push({b,x:1,y:0,d:l-b.x-m});if(b.x+r-W-m>-gap)K.push({b,x:-1,y:0,d:b.x+r-W-m})}
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(dr&&(a===dr||b===dr)){const o=a===dr?b:a;if(o.g?hand.lift&&!dr.g:hand.in?.has(o.id))continue}const z=K.length;pair(a,b,gap,K);if(dr&&!dr.g&&K.length>z&&(a===dr||b===dr))press2(K[z],a===dr?b:a,dr,sc);if(link.length&&K.length>z){const c=K[z],t=performance.now();for(const [m,o,q] of [[a,b,1],[b,a,-1]])if(o.g&&link.includes(m)&&!link.includes(o)){const v={t,x:c.x*q,y:c.y*q};if(m===dr)hand.near.set(o.id,v);else(m.near||(m.near=new Map())).set(o.id,v)}}}
+  if(!C)for(const b of L){const m=side();if(b.g){flat(b,0,-1,b.y-FL,gap,K,1);if(b.x-b.r-m<gap)flat(b,1,0,-b.x-m,gap,K);if(b.x+b.r-W-m>-gap)flat(b,-1,0,b.x-W-m,gap,K);continue}
+    const d=b.y+b.r-FL;if(d>-gap)K.push({b,x:0,y:-1,d,floor:1});if(b.r-b.x-m>-gap)K.push({b,x:1,y:0,d:b.r-b.x-m});if(b.x+b.r-W-m>-gap)K.push({b,x:-1,y:0,d:b.x+b.r-W-m})}
   else{const rw=C.rw,w=world(C,C.R,rw),mn=minR(C.sh)*C.R-rw;for(const b of L){const rr=b.g?b.r*.97:b.r,D=Math.hypot(b.x,b.y);if(D+rr<mn-gap)continue;const i0=idx(C,b.x,b.y);
       if(D>C.sh[i0]*C.R-rw){const p=near(w,b.x,b.y),m=Math.hypot(p[0]-b.x,p[1]-b.y)||.01;K.push({b,x:(p[0]-b.x)/m,y:(p[1]-b.y)/m,d:rr+m,C,wx:p[0],wy:p[1]});continue}
       if(b.g){wallShape(b,C,rw,w,gap,K);continue}
@@ -586,10 +602,13 @@ function solve(cid,gx,gy,h,sc){
   for(let it=0;it<10;it++)for(const c of K){const{a,b}=c,vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+(c.kb?c.kb*b.va:0)-(c.ka?c.ka*a.va:0),P=Math.max(0,c.P+(c.t-vn)*c.im),j=P-c.P;c.P=P;b.vx+=c.x*j*b.im;b.vy+=c.y*j*b.im;if(c.kb)b.va+=c.kb*j*c.ib;if(a){a.vx-=c.x*j*a.im;a.vy-=c.y*j*a.im;if(c.ka)a.va-=c.ka*j*c.ia}}
   // friction, rolling and stability of shapes
   for(const c of K){if(!c.P)continue;const{a,b}=c,tx=-c.y,ty=c.x;
-    if(c.floor){if(b.g&&b!==dr){const s=b.vx-b.va*b.r;b.vx-=s*5*h;b.va+=s/b.r*12*h-c.cx/b.r*GRAV/sc/b.r*1.7*h;b.va*=Math.exp(-1.1*h)}else b.vx*=Math.exp(-.9*h);continue}
+    if(c.edge){const lv=c.by*-tx+c.bx*ty,s=b.vx*tx+b.vy*ty+lv*b.va,q=-s/(b.im+lv*lv*c.ib)*Math.min(1,26*h),m=c.P*(c.floor?.5:.05),j=Math.max(-m,Math.min(m,q));b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;b.va+=lv*j*c.ib;b.va*=Math.exp(-1.6*h);continue}
+    if(c.floor){b.vx*=Math.exp(-.9*h);continue}
     const lb=b.g?(c.bx!=null?c.bx*c.x+c.by*c.y:-b.r):0,la=a?.g?(c.ax!=null?c.ax*c.x+c.ay*c.y:a.r):0,s=(b.vx-(a?a.vx:c.ux))*tx+(b.vy-(a?a.vy:c.uy))*ty+lb*(b.g?b.va:0)-la*(a?.g?a.va:0),j=-s*c.im*Math.min(1,(c.C?16:8)*h);b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;if(b.g){b.va+=lb*j*c.ib;b.va*=Math.exp(-1.3*h)}if(a){a.vx-=tx*j*a.im;a.vy-=ty*j*a.im;if(a.g){a.va-=la*j*c.ia;a.va*=Math.exp(-1.3*h)}}}
-  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*.22,c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if(c.C&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
-  for(const b of L){const v=Math.hypot(b.vx,b.vy)*sc;if(v<26&&b!==dr){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
+  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*.22,c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
+  if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
+    for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;if(on&&!b.firm&&Math.abs(b.va)<.05){const m=(b.lo+b.hi)/2;b.va+=(m>0?-1:1)*.9*h}}}
+  for(const b of L){const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
 }
 function phys(h){const b=cur?B.get(cur):null,s=cur?focusT().s:1;
   if(b){if(!press?.spin)b.va*=Math.exp(-.8*h);b.va=Math.max(-6,Math.min(6,b.va));b.ang+=b.va*h}
@@ -604,7 +623,7 @@ function frame(t){raf=0;const el=Math.min(.034,(t-last)/1000||.016);last=t;let m
   const e=1-Math.exp(-el*7);
   for(const b of B.values()){const v=cur===''||b.id!==cur&&inside(cur,b.id);b.r+=(b.tr-b.r)*e;b.sqT*=Math.exp(-el*9);b.sq+=(b.sqT-b.sq)*(1-Math.exp(-el*16));if(b.hold&&!(press?.b===b)){b.hold*=.8;if(b.hold<.01)b.hold=0}
     if(b.g){b.R+=(b.tR-b.R)*e;b.rw+=(b.trw-b.rw)*e;let d=0;for(let i=0;i<NP;i++){const q=b.ts[i]-b.sh[i];b.sh[i]+=q*e;d=Math.max(d,Math.abs(q))}if(d>.002){b.mnV=null;mv=9}}
-    if(Math.abs(b.tr-b.r)>.3)mv=9;if(v){const c=b.p===cur?(cur?focusT().s:1):.6;mv=Math.max(mv,Math.hypot(b.vx,b.vy)*c/5,Math.abs(b.va)*14)}}
+    if(Math.abs(b.tr-b.r)>.3)mv=9;if(v){const c=b.p===cur?(cur?focusT().s:1):.6;mv=Math.max(mv,Math.hypot(b.vx,b.vy)*c/5,Math.abs(b.va)*14);if(b.g&&!cur&&!b.p){b.slow=b.firm===false&&Math.abs(b.va)<.08?(b.slow||0)+el:0;if(b.firm===false&&b.slow<2)mv=Math.max(mv,5)}}}
   if(!cur&&!hand&&ready&&mv<6){tight+=el;if(tight>.35){tight=0;let top=1e9;for(const n of ch('')){const b=B.get(n.id);if(b?.g)top=Math.min(top,b.y-sup(b,-Math.PI/2))}{const z=Math.min(1,cams.r.z);top=top*z+FL*(1-z)}if(top<TP-26&&FK>.55){FK*=Math.max(.88,1-(TP-26-top)/Math.max(300,FL-TP)*.8);sync();mv=9}}}else tight=0;
   for(const p of parts){p.vy+=700*el;p.x+=p.vx*el;p.y+=p.vy*el;p.l-=el*.8}parts=parts.filter(p=>p.l>0);
   {const b=naming?B.get(naming):sel&&from==='f'?B.get(sel):null;let w=0;if(b){const S=scr(b.p);if(S)w=Math.max(0,S.y+lift+(b.y+b.r)*S.s+16-cardTop);if(naming&&S)w=Math.min(w,Math.max(0,S.y+lift+(b.y-b.r)*S.s-TP+10))}const d=w-lift;if(Math.abs(d)>.4){lift+=d*e;mv=9}else lift=w}
@@ -738,7 +757,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=at(e),c=cam();if(
 cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,at(e));if(pts.size===2){stopPress();cv.setPointerCapture(e.pointerId);pinch={...two(),z:cam().z};return}if(e.button||press||pinch)return;if(naming)saveName();if(!$('sp').hidden)setOpen(false);const [x,y]=at(e);if(document.activeElement?.matches?.('textarea,input'))document.activeElement.blur();cv.setPointerCapture(e.pointerId);const h=hit(x,y);press={id:e.pointerId,x,y,t:performance.now(),b:h?.b,S:h?.S};
   if(!h&&cur){const S=scr(cur);if(inShape(B.get(cur),S.x,S.y,B.get(cur).R*S.s,x,y))press.spin={a:Math.atan2(y-S.y,x-S.x),t:e.timeStamp};else press.out=1}wake()});
 cv.addEventListener('pointermove',e=>{const [x,y]=at(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);if(pinch){const q=two(),c=cam();c.ox+=q.x-pinch.x;c.oy+=q.y-pinch.y;pinch.x=q.x;pinch.y=q.y;setZoom(pinch.z*q.d/pinch.d,q.x,q.y);wake();return}if(!press){if(e.pointerType==='mouse'){const h=hit(x,y),v=h&&!h.b.g?h.b.id:null;cv.style.cursor=h?'grab':'default';if(v!==hov){hov=v;wake()}}return}if(e.pointerId!==press.id)return;
-  if(!press.moved&&Math.hypot(x-press.x,y-press.y)>8){press.moved=1;const b=press.b;if(b){b.hold=0;hand={b,S:press.S,near:new Map(),qx:x,qy:y,gp:-.35,go:null,ex:0,ey:0,lx:0,ly:0,px:x,py:y,tx:x-press.x,ty:y-press.y,sp:999,soft:false,ox:(press.x-press.S.x)/press.S.s-b.x,oy:(press.y-press.S.y)/press.S.s-b.y,x,y,a0:b.ang};hand.nx=hand.ox/b.r;hand.ny=hand.oy/b.r;cv.style.cursor='grabbing';$('hint').hidden=true}}
+  if(!press.moved&&Math.hypot(x-press.x,y-press.y)>8){press.moved=1;const b=press.b;if(b){b.hold=0;hand={b,S:press.S,near:new Map(),in:null,qx:x,qy:y,gp:-.35,go:null,ex:0,ey:0,lx:0,ly:0,px:x,py:y,tx:x-press.x,ty:y-press.y,sp:999,ox:(press.x-press.S.x)/press.S.s-b.x,oy:(press.y-press.S.y)/press.S.s-b.y,x,y,a0:b.ang};hand.nx=hand.ox/b.r;hand.ny=hand.oy/b.r;cv.style.cursor='grabbing';$('hint').hidden=true}}
   if(press.spin&&press.moved){const S=scr(cur),a=Math.atan2(y-S.y,x-S.x),b=B.get(cur);let d=a-press.spin.a;d-=Math.round(d/TAU)*TAU;const dt=Math.max(.008,(e.timeStamp-press.spin.t)/1000);b.va+=(Math.max(-6,Math.min(6,d/dt))-b.va)*.4;press.spin={a,t:e.timeStamp}}
   if(press.moved&&!press.b&&!press.spin&&cam().z>1){const c=cam();c.ox+=x-(press.px??press.x);c.oy+=y-(press.py??press.y);clampCam()}press.px=x;press.py=y;
   if(hand){hand.x=x;hand.y=y}wake()});
@@ -884,6 +903,25 @@ function startSync(){if(!solo||!LIB||!window.crypto?.subtle||!window.Compression
 async function scan(){let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch{return say(_t('Camera is not available. Paste the link instead'))}
   const v=$('cam').querySelector('video'),c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});let on=true,hit=null;$('cam').onclose=()=>{on=false;st.getTracks().forEach(t=>t.stop());v.srcObject=null;if(hit)offer(hit)};$('cam').showModal();v.srcObject=st;v.play().catch(()=>{});
   const look=()=>{if(!on)return;if(v.videoWidth){const k=Math.min(1,640/Math.max(v.videoWidth,v.videoHeight));c.width=v.videoWidth*k;c.height=v.videoHeight*k;g.drawImage(v,0,0,c.width,c.height);const r=LIB.readQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height);const s=r&&secretIn(r.data);if(s){hit=s;return $('cam').close()}}setTimeout(look,120)};look()}
+/* ---------- updates ----------
+   The site always opens the newest page. A page that stays open, the Android app and the single file look at version.json next to the site.
+   The app downloads the new page by itself. The switch happens when the person comes back after a break, or by the button; tasks are saved first. */
+const BUILD=+document.querySelector('meta[name=task-map-build]')?.content||0,APP=window.TaskMapApp,REPO=document.querySelector('meta[name=task-map-repo]')?.content,KIND=APP?'app':/^http/.test(location.protocol)?'site':'file';
+let newer=0,needApk=false,asked2=0,asking2=false,left=0,picking=false;
+const latest=f=>REPO+'/releases/latest/download/'+f;
+function showNew(){$('nu').hidden=!newer;if(newer)$('nu').textContent=_t(KIND==='file'||needApk?'New version. Download':'New version. Update')}
+window.taskMapUpdate=(build,apk)=>{if(!(build>BUILD))return;newer=build;needApk=!!apk;showNew()};
+async function look(byHand){if(!BUILD||!byHand&&Date.now()-asked2<6e5)return;asked2=Date.now();
+  if(APP?.check){asking2=!!byHand;APP.check();if(byHand)say(_t('Checking…'));return}
+  try{const q=await fetch((KIND==='site'?'':SITE)+'version.json?t='+Date.now(),{cache:'no-store'}),j=await q.json();window.taskMapUpdate(j.build);if(byHand&&!newer)say(_t('You have the latest version'))}catch{if(byHand)say(_t('Could not check. Is there internet?'))}}
+window.taskMapFound=n=>{if(n>BUILD)window.taskMapUpdate(n);else if(asking2)say(_t(n<0?'Could not check. Is there internet?':'You have the latest version'));asking2=false}; // the Android shell answers here: the build it holds now, or -1
+async function update(){if(KIND==='file'||needApk){if(APP)APP.download();else window.open(latest('task-map.html'));return}
+  if(naming)saveName();clearTimeout(timer);if(dirty.size)await flush();if(!example&&!stash)keepLocal();await spare.put();S?.now();location.reload()}
+const resting=()=>!tour&&!naming&&!hand&&!press&&!picking&&!$('q').value&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
+function startUpdates(){if(!solo||!BUILD)return;const was=store.get('build');store.set('build',BUILD);APP?.ready?.();if(was&&was<BUILD)say(_t('Updated. Your tasks are in place'));$('ver').hidden=false;const v=()=>$('vn').textContent=_f('Version {}','1.0.'+BUILD);v();$('vn').relang=v;
+  $('vc').onclick=()=>{setOpen(false);look(true)};$('nu').onclick=update;$('fl').addEventListener('click',()=>picking=true);addEventListener('focus',()=>setTimeout(()=>picking=false,1500));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){left=Date.now();return}const away=Date.now()-left;if(newer&&away>6e4&&KIND!=='file'&&!needApk&&resting()&&sessionStorage.getItem('task-map-tried')!==String(newer)){sessionStorage.setItem('task-map-tried',newer);update()}else{if(away>6e4)asked2=0;look()}});
+  addEventListener('online',()=>look());setInterval(()=>{if(!document.hidden)look()},36e5);setTimeout(look,2500)}
 /* ---------- standalone app: offline, install, Back button ---------- */
 if(solo){const fl=()=>{if(local&&dirty.size){clearTimeout(timer);flush()}};addEventListener('pagehide',fl);document.addEventListener('visibilitychange',()=>{if(document.hidden)fl()});navigator.storage?.persist?.().catch(()=>{});
   if(isSecureContext&&location.protocol.startsWith('http')&&!window.TaskMapApp&&'serviceWorker'in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -957,7 +995,7 @@ async function boot(d){const slow=setTimeout(()=>{if(!ready)status('No connectio
   try{db=await window.claude?.use?.('db')||null}catch{db=null}
   if(db)db.collection('tasks').limit(1000).onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(slow);const f=!ready;onSnap(s);if(f&&ready&&d.cur&&N.has(d.cur)){cur=d.cur;render()}},()=>{clearTimeout(slow);status('Connection lost: reload the page')});
   else{clearTimeout(slow);local=true;const a=store.get('local')||[];a.forEach(n=>N.set(n.id,n));clk=Math.max(0,...a.map(n=>n.u||0),...gone.values());const c=await spare.get();ready=true;if(c?.x)for(const k of KEEP)if(store.get(k)==null&&c.x[k]!=null){store.set(k,c.x[k]);if(k==='lang')setLang(c.x[k])}
-    if(c)mergeIn(c);if(N.size)status('Saved');else startEmpty();render();startSync()}}
+    if(c)mergeIn(c);if(N.size)status('Saved');else startEmpty();render();startSync();startUpdates()}}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({q:$('q').value,cur}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
