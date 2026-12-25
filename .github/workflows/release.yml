@@ -1,0 +1,49 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "fonts/**", "icons/**", "build.py", "manifest.webmanifest", "android/**", ".github/workflows/release.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.9" }
+      - name: Page
+        run: python3 build.py
+      - name: Android app
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEYSTORE_ALIAS: ${{ secrets.KEYSTORE_ALIAS }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/own.keystore"
+            export KEYSTORE_FILE="$RUNNER_TEMP/own.keystore"
+          fi
+          (cd android && gradle --no-daemon assembleRelease)
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/task-map.apk
+          cp dist/task-map.html out/
+      - name: Site (gh-pages branch)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd dist && git init -q -b gh-pages && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Site from $GITHUB_SHA"
+          git push -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" gh-pages
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: >
+          gh release create "v1.0.$BUILD_NUMBER" out/task-map.apk out/task-map.html --latest --target "$GITHUB_SHA"
+          --title "Task map 1.0.$BUILD_NUMBER"
+          --notes "**task-map.apk**: Android app. **task-map.html**: one file for a computer, opens with a double click and works offline."

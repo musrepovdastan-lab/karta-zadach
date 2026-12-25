@@ -1,0 +1,7 @@
+dist/
+android/.gradle/
+android/**/build/
+android/app/src/main/assets/
+*.jks
+*.apk
+__pycache__/

@@ -1,0 +1,28 @@
+plugins { id "com.android.application" }
+android {
+    namespace "io.github.musrepovdastanlab.taskmap"
+    compileSdk 34
+    defaultConfig {
+        applicationId "io.github.musrepovdastanlab.taskmap"
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv("BUILD_NUMBER") ?: "1").toInteger())
+        versionName "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
+    }
+    signingConfigs {
+        release {
+            // Without secrets the APK is signed with the public key from this folder: updates install over each other,
+            // but such a signature does not prove who built the APK. Add your own key as secrets for that.
+            def own = System.getenv("KEYSTORE_FILE")
+            storeFile file(own ?: "sideload.keystore")
+            storePassword own ? System.getenv("KEYSTORE_PASSWORD") : "android"
+            keyAlias own ? System.getenv("KEYSTORE_ALIAS") : "taskmap"
+            keyPassword own ? System.getenv("KEYSTORE_PASSWORD") : "android"
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+// The page itself: run build.py first
+tasks.register("copyWeb", Copy) { from("../../dist/index.html"); into("src/main/assets") }
+preBuild.dependsOn("copyWeb")
