@@ -64,5 +64,12 @@ with sync_playwright() as p:
     check("a light push meets resistance", math.hypot(X2 - x, Y2 - y) > (r + R) * .85 and len(s.tasks()) == 4)
     check("and moves the other ball a little", 0 < abs(X2 - X) < 60, X2 - X)
     s.up()
+
+    # a shape asleep on top of another falls when the support is taken away
+    s = Screen(b, setup=seed(("g", "Low", "", 1), ("a", "One", "g", 0), ("h", "Top", "", 1), ("c", "Two", "h", 0)))
+    s.js("()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t),l=f('Low'),t=f('Top');l.x=460;t.x=l.x+4;t.y=l.y-l.r-t.r+8;t.vx=t.vy=0}"); s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))"); s.wait(5000)
+    s.js("()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t);const l=f('Low'),t=f('Top');t.x=l.x;t.y=l.y-l.r-t.r+6;t.vx=t.vy=.1}"); s.wait(150)
+    s.js("()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t);window.Y=f('Top').y;f('Low').x+=420}"); s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))"); s.wait(1500)
+    check("without support it falls", s.js("()=>[...T.B.values()].find(b=>b.n.t==='Top').y-Y") > 60)
     b.close()
 finish()

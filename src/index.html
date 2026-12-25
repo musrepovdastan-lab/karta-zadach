@@ -505,7 +505,7 @@ let ac=null,sound=!!store.get('sound');function tone(f,l){if(!sound)return;try{a
 
 /* Physics: contacts are collected once a step, velocities are solved with accumulated impulses,
    and overlap is removed softly and separately, so a pile rests calmly. All speeds are in screen pixels. */
-let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const DRAG=.35,BMIN=120,VMAX=1700,TOW=46;
+let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const WAKE=70,DRAG=.35,BMIN=120,VMAX=1700,TOW=46;
 const segN=(x1,y1,x2,y2,px,py)=>{const ex=x2-x1,ey=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*ex+(py-y1)*ey)/(ex*ex+ey*ey||1)));return[x1+ex*t,y1+ey*t]};
 function world(b,r,m=0){const w=b.w||(b.w=new Float32Array(NP*2)),c=Math.cos(b.ang),s=Math.sin(b.ang);for(let i=0;i<NP;i++){const q=b.sh[i]*r-m;w[i*2]=(CS[i]*c-SN[i]*s)*q;w[i*2+1]=(CS[i]*s+SN[i]*c)*q}return w}
 const idx=(b,x,y)=>((Math.round((Math.atan2(y,x)-b.ang)/TAU*NP)%NP)+NP)%NP;
@@ -577,13 +577,16 @@ function pass(to,nx,ny){const b=hand.b,S=scr(b.p),old=b.p?B.get(b.p):null;let X=
   if(old){old.pull=null;poke(old,Math.atan2(ny,nx),1.6,.4)}if(D)poke(D,Math.atan2(-ny,-nx),-1.8,.45);tone(520,.09);store.set('moved',1);moveTo(b.id,to,1e9);hand.S=scr(b.p);say(to?_f('Now in “{}”',nameOf(to)):_t('Now on its own'))}
 // Balls feel each other. A slow push meets resistance: the balls sink in a little, the other one gives way a little,
 // and only a stronger push lets the ball in, which is how groups are made. A fast one simply knocks the other away.
+const wakeUp=b=>{b.nap=0;b.rest=0;b.osc=0};
 const PUSH=26;function press2(c,o,dr,sc){if(!o.held)return;const s=c.b===dr?-1:1,e=(hand.ex*c.x+hand.ey*c.y)*s*cam().z;if(e>PUSH){hand.in.add(o.id);const a=Math.atan2(c.y,c.x);for(const q of[o,dr]){q.sqT=Math.max(q.sqT,.09);q.sa=a}c.d=-1e3;return}if(e>0){c.d-=Math.min(o.r,dr.r)*.26*e/PUSH;const v=e*1.6/sc*s-(o.vx*c.x+o.vy*c.y);if(v*s>0){o.vx+=c.x*v;o.vy+=c.y*v}}}
 function solve(cid,gx,gy,h,sc){
   const L=ch(cid).map(n=>B.get(n.id)).filter(Boolean),C=cid?B.get(cid):null,dr=hand?.b||null,K=[],gap=2/sc,vm=VMAX/sc,dmp=Math.exp(-DRAG*h);
+  // A shape that has come to rest among others sleeps: it stands still and holds what lies on it. A push, a pull, a new size or a lost support wakes it.
+  if(!C)for(const b of L)if(b.nap&&(b.vx||b.vy||b.va||b===dr||b.pull||Math.abs(b.tr-b.r)>.3||Math.hypot(b.x-b.nx,b.y-b.ny)>.05))wakeUp(b);
   if(dr&&!dr.g){if(!hand.in){hand.in=new Set();for(const o of L)if(o!==dr&&!o.g&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r-3)hand.in.add(o.id)}else for(const id of hand.in){const o=B.get(id);if(!o||o.p!==dr.p||Math.hypot(o.x-dr.x,o.y-dr.y)>o.r+dr.r+1)hand.in.delete(id)}
     for(const o of L)o.held=o!==dr&&!o.g&&!o.done&&!hand.in.has(o.id)&&(hand.sp<430||tour?.sand)&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r+4/sc}
   const link=hand?chain():[];for(const b of L){b.pw=!!b.pn;b.pn=null}
-  for(const b of L){b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r)*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:hand&&b.held?200:1));if(hand&&b.held){const k=Math.exp(-14*h);b.vx*=k;b.vy*=k}
+  for(const b of L){if(b.nap){b.im=0;world(b,b.r);continue}b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r)*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:hand&&b.held?200:1));if(hand&&b.held){const k=Math.exp(-14*h);b.vx*=k;b.vy*=k}
     if(b===dr){const k=1-Math.exp(-h*30),lim=Math.min(1,(hand.cat?14:hand.bump?28:b.pw?45:110)/(Math.hypot(hand.ex,hand.ey)||1)),fx=(hand.ex*lim/sc*16-b.vx)*k,fy=(hand.ey*lim/sc*16-b.vy)*k;b.vx+=fx;b.vy+=fy;
       if(b.g){const F=fy-GRAV/sc*h;b.va+=Math.max(-.6,Math.min(.6,(hand.lx*F-hand.ly*fx)/(b.r*b.r)*1.3))+(b.vx/b.r*.45-b.va)*Math.min(1,1.6*h)}}
     else if(hand&&(hand.cat===b.id||hand.go==='+'+b.id||hand.in?.has(b.id)&&hand.lift)){const k=Math.exp(-13*h);b.vx*=k;b.vy*=k;b.va*=k}
@@ -600,23 +603,30 @@ function solve(cid,gx,gy,h,sc){
       if(b.g){wallShape(b,C,rw,w,gap,K);continue}
       let q0=-1e9,q1=-1e9,c1=null;for(let k=-27;k<=27;k++){const i=(i0+k+NP)%NP,j=(i+1)%NP,p=segN(w[i*2],w[i*2+1],w[j*2],w[j*2+1],b.x,b.y),ex=b.x-p[0],ey=b.y-p[1],m=Math.hypot(ex,ey)||.01,q=rr-m,c={b,x:ex/m,y:ey/m,d:q,C,wx:p[0],wy:p[1]};if(c1&&q1>=q0-1e-5&&q1>q+1e-6&&q1>-gap)K.push(c1);q0=q1;q1=q;c1=c}}}
   if(C&&link.length){const t=performance.now();for(const c of K)if(c.C&&c.d>-gap&&link.includes(c.b)&&(!c.b.pn||c.d>c.b.pd)){c.b.pn={x:c.x,y:c.y};c.b.pd=c.d;c.b.pt=t}}
+  if(!C&&L.some(b=>b.nap)){const n=new Map();
+    for(const c of K){const{a,b}=c;for(const [q,o] of [[b,a],[a,b]])if(q?.nap){if(c.d>-gap)n.set(q,(n.get(q)||0)+1);if(o&&!o.nap&&(o===dr||o.pull||Math.abs(((b.vx-(a?.vx||0))*c.x+(b.vy-(a?.vy||0))*c.y)*sc)>WAKE&&c.d>-gap*.5))q.stir=1}}
+    for(const b of L)if(b.nap){if(b.stir||(n.get(b)||0)<b.nap-1)wakeUp(b);b.stir=0}
+    for(const b of L)if(!b.nap&&!b.im)b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r));
+    for(let i=K.length-1;i>=0;i--)if(K[i].b.nap&&(!K[i].a||K[i].a.nap))K.splice(i,1)}
   // target velocity: a soft bounce only after a noticeable hit
   for(const c of K){const{a,b}=c;c.P=0;c.kb=b.g&&c.bx!=null?c.bx*c.y-c.by*c.x:0;c.ka=a?.g&&c.ax!=null?c.ax*c.y-c.ay*c.x:0;c.ib=b.g?1.7*b.im/(b.r*b.r):0;c.ia=a?.g?1.7*a.im/(a.r*a.r):0;c.im=1/((a?a.im:0)+b.im+c.kb*c.kb*c.ib+c.ka*c.ka*c.ia);c.ux=c.C?-c.C.va*c.wy:0;c.uy=c.C?c.C.va*c.wx:0;const vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+c.kb*(b.va||0)-(a?c.ka*(a.va||0):0),px=-vn*sc;const held=c.C&&b===dr&&c.d>-gap;c.t=c.d<0?c.d/h:px>BMIN&&!held?-vn*BOUNCE:0;
     if(px>BMIN&&c.d>-gap*.5&&!(held&&performance.now()-(hand.hit||0)<220)){if(held)hand.hit=performance.now();const q=Math.min(.12,(px-BMIN)/6500),t=Math.atan2(c.y,c.x);if(q>b.sqT){b.sqT=q;b.sa=t}if(a&&q>a.sqT){a.sqT=q;a.sa=t}const z=Math.min(1.5,(px-BMIN)/520);if(c.C)poke(c.C,Math.atan2(c.wy,c.wx),z*.8,.3);else{if(a)poke(a,t,-z);poke(b,t+Math.PI,-z)}}}
-  for(let it=0;it<10;it++)for(const c of K){const{a,b}=c,vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+(c.kb?c.kb*b.va:0)-(c.ka?c.ka*a.va:0),P=Math.max(0,c.P+(c.t-vn)*c.im),j=P-c.P;c.P=P;b.vx+=c.x*j*b.im;b.vy+=c.y*j*b.im;if(c.kb)b.va+=c.kb*j*c.ib;if(a){a.vx-=c.x*j*a.im;a.vy-=c.y*j*a.im;if(c.ka)a.va-=c.ka*j*c.ia}}
+  for(let it=0,its=C?10:18;it<its;it++)for(const c of K){const{a,b}=c,vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+(c.kb?c.kb*b.va:0)-(c.ka?c.ka*a.va:0),P=Math.max(0,c.P+(c.t-vn)*c.im),j=P-c.P;c.P=P;b.vx+=c.x*j*b.im;b.vy+=c.y*j*b.im;if(c.kb)b.va+=c.kb*j*c.ib;if(a){a.vx-=c.x*j*a.im;a.vy-=c.y*j*a.im;if(c.ka)a.va-=c.ka*j*c.ia}}
   // friction, rolling and stability of shapes
   for(const c of K){if(!c.P)continue;const{a,b}=c,tx=-c.y,ty=c.x;
     if(c.edge){const lv=c.by*-tx+c.bx*ty,s=b.vx*tx+b.vy*ty+lv*b.va,q=-s/(b.im+lv*lv*c.ib)*Math.min(1,26*h),m=c.P*(c.floor?.5:.05),j=Math.max(-m,Math.min(m,q));b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;b.va+=lv*j*c.ib;b.va*=Math.exp(-1.6*h);continue}
     if(c.floor){b.vx*=Math.exp(-.9*h);continue}
     const lb=b.g?(c.bx!=null?c.bx*c.x+c.by*c.y:-b.r):0,la=a?.g?(c.ax!=null?c.ax*c.x+c.ay*c.y:a.r):0,s=(b.vx-(a?a.vx:c.ux))*tx+(b.vy-(a?a.vy:c.uy))*ty+lb*(b.g?b.va:0)-la*(a?.g?a.va:0),j=-s*c.im*Math.min(1,(c.C?16:8)*h);b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;if(b.g){b.va+=lb*j*c.ib;b.va*=Math.exp(-1.3*h)}if(a){a.vx-=tx*j*a.im;a.vy-=ty*j*a.im;if(a.g){a.va-=la*j*c.ia;a.va*=Math.exp(-1.3*h)}}}
-  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*(c.edge?.1:.22),c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
+  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*(c.edge?.1:.22),c.b.r*.08)*(c.b.osc>4||c.a?.osc>4?.3:1))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
   // rocking there and back dies out: the first two swings are free, every next one is damped harder. Falling over is one-way, so it is not slowed
   for(const b of L)if(b.g&&b!==dr&&!b.pull){for(const k of['vx','va']){const v=b[k]*(k==='vx'?sc/60:1),q='s'+k;if(Math.abs(v)>.004&&Math.sign(v)!==b[q]){if(b[q])b.osc=Math.min(9,(b.osc||0)+1);b[q]=Math.sign(v)}}
     if(b.osc){b.osc*=Math.exp(-.8*h);if(b.osc>2&&b.touch){const k=Math.exp(-(b.osc-2)*2.4*h);b.vx*=k;b.vy*=k;b.va*=k}}}
   for(const b of L)b.touch=false;for(const c of K){c.b.touch=true;if(c.a)c.a.touch=true}
   if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3||c.d<-.35/sc)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
     for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;const m=(b.lo+b.hi)/2;if(on&&!b.firm&&Math.abs(m)<.12&&Math.abs(b.va)<.05)b.va+=(m>0?-1:1)*.9*h}}
-  for(const b of L){const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}if(b.osc>4&&b.touch&&b!==dr&&!b.pull&&v<9&&Math.abs(b.va)<.09)b.vx=b.vy=b.va=0;b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
+  if(!C)for(const b of L)if(b.g&&!b.nap){const v=Math.hypot(b.vx,b.vy)*sc,w=Math.abs(b.va),lazy=b.osc>4;b.rest=b!==dr&&!b.pull&&b.touch&&b.firm&&v<(lazy?20:9)&&w<(lazy?.14:.05)&&Math.abs(b.tr-b.r)<.3?(b.rest||0)+h:0;
+    if(b.rest>(lazy?.12:.5)){let n=0;for(const c of K)if((c.b===b||c.a===b)&&c.d>-gap*.4)n++;b.nap=n+1;b.nx=b.x;b.ny=b.y;b.vx=b.vy=b.va=0}}
+  for(const b of L){if(b.nap)continue;const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
 }
 function phys(h){const b=cur?B.get(cur):null,s=cur?focusT().s:1;
   if(b){if(!press?.spin)b.va*=Math.exp(-.8*h);b.va=Math.max(-6,Math.min(6,b.va));b.ang+=b.va*h}
