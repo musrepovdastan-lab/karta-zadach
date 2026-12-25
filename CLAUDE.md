@@ -29,6 +29,7 @@ Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, 
 
 - Two functions with the same name in one script: the later one silently wins. `build.py` now refuses such a build.
 - After a touch the browser sends a click to whatever is under the finger by then, so a card that has just appeared was pressed by the same tap. The canvas cancels `touchend` for this reason.
+- Shapes wedged between others rocked for a long time. A contact must not flicker (it exists a little before the touch), its direction must not jump between lobes (`touch`), a flat side needs both of its ends as contacts, and repeated rocking (`osc`) is damped while falling over is not. `tests/calm.py` counts the swings.
 - Sync merges by the time stamp `u` on every task and by deletion marks in `gone`. Change tasks only through `commit()`, otherwise other devices will not see it.
 - Chromium sometimes gives a reloaded `file://` page an empty localStorage. A second copy of the map lives in IndexedDB (`spare`), and both are merged at start. Keep them in step through `keepLocal()`.
 
@@ -38,6 +39,7 @@ Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, 
 
 ```
 python3 tests/gestures.py   # tapping, combining, pulling out
+python3 tests/calm.py       # a crowded map comes to rest
 python3 tests/tour.py       # the whole tour, then replay over an existing map
 python3 tests/update.py     # from one version to the next, tasks in place
 python3 tests/sync.py       # two devices, offline edits, QR code, large maps

@@ -514,18 +514,22 @@ function pair(a,b,gap,out){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
   if(!a.g&&!b.g){const q=a.r+b.r-d;if(q>-gap)out.push({a,b,x:dx/d,y:dy/d,d:q});return}
   if(a.g!==b.g){const S=a.g?a:b,o=a.g?b:a,q=a.g?1:-1,ox=o.x-S.x,oy=o.y-S.y;
     if(d>a.r+b.r+gap)return;const p=near(S.w,ox,oy),ex=ox-p[0],ey=oy-p[1],m=Math.hypot(ex,ey)||.01,inn=d<rad(S,Math.atan2(oy,ox)),z=(inn?-1:1)*q/m,D=inn?o.r+m:o.r-m;if(inn&&d>1){const e=rad(S,Math.atan2(oy,ox));out.push({a,b,x:q*ox/d,y:q*oy/d,d:e-d+o.r});return}if(D>-gap){const c={a,b,x:ex*z,y:ey*z,d:D};if(a.g){c.ax=p[0];c.ay=p[1]}else{c.bx=p[0];c.by=p[1]}out.push(c)}return}
-  if(d>a.r+b.r)return;let nx=0,ny=0,D=0,cx=0,cy=0,cw=0; // shape against shape: average over all points inside, so the direction does not jump
-  for(let t=0;t<2;t++){const A=t?b:a,Q=t?a:b,sg=t?1:-1,w=A.w,v=Q.w;for(let i=0;i<NP;i+=2){const x=A.x+w[i*2]-Q.x,y=A.y+w[i*2+1]-Q.y,e=Math.hypot(x,y);if(e>=Q.r)continue;const k=idx(Q,x,y),pr=Q.sh[k]*Q.r-e;if(pr<=0)continue;const n=(k+1)%NP,p=(k+NP-1)%NP,tx=v[n*2]-v[p*2],ty=v[n*2+1]-v[p*2+1],l=Math.hypot(tx,ty)||1,ux=ty/l,uy=-tx/l,pen=pr*Math.max(.3,(ux*x+uy*y)/(e||1));nx+=ux*sg*pen;ny+=uy*sg*pen;D=Math.max(D,pen);cx+=(A.x+w[i*2])*pen;cy+=(A.y+w[i*2+1])*pen;cw+=pen}}
-  if(D>0){const l=Math.hypot(nx,ny);if(l<.001){nx=dx/d;ny=dy/d}else{nx/=l;ny/=l}cx/=cw;cy/=cw;
+  if(d>a.r+b.r+gap)return;let nx=0,ny=0,D=-1e9,cx=0,cy=0,cw=0; // shape against shape: average over all points inside, so the direction does not jump
+  for(let t=0;t<2;t++){const A=t?b:a,Q=t?a:b,sg=t?1:-1,w=A.w,v=Q.w;for(let i=0;i<NP;i+=2){const x=A.x+w[i*2]-Q.x,y=A.y+w[i*2+1]-Q.y,e=Math.hypot(x,y);if(e>=Q.r+gap)continue;const f=((Math.atan2(y,x)-Q.ang)/TAU*NP%NP+NP)%NP,k=Math.floor(f)%NP,k2=(k+1)%NP,fr=f-Math.floor(f),pr=(Q.sh[k]*(1-fr)+Q.sh[k2]*fr)*Q.r-e;if(pr<=-gap)continue;const n=(k+2)%NP,p=(k+NP-1)%NP,tx=v[n*2]-v[p*2],ty=v[n*2+1]-v[p*2+1],l=Math.hypot(tx,ty)||1,ux=ty/l,uy=-tx/l,sl=Math.max(.3,(ux*x+uy*y)/(e||1)),pen=(pr+gap)*sl;nx+=ux*sg*pen;ny+=uy*sg*pen;D=Math.max(D,pr*sl);cx+=(A.x+w[i*2])*pen;cy+=(A.y+w[i*2+1])*pen;cw+=pen}}
+  if(cw>0){const l=Math.hypot(nx,ny);if(l<.001){nx=dx/d;ny=dy/d}else{nx/=l;ny/=l}cx/=cw;cy/=cw;
     // deep overlap: the points disagree, so move apart strictly from center to center
     const deep=Math.max(0,Math.min(1,(D/Math.min(a.r,b.r)-.1)/.15));if(deep>0){let ux=dx/d,uy=dy/d;if(d<Math.min(a.r,b.r)*.05){const q=hash(a.id+b.id)*1.7;ux=Math.cos(q);uy=Math.sin(q)}const q=Math.atan2(uy,ux);nx+=(ux-nx)*deep;ny+=(uy-ny)*deep;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;D=Math.max(D,(rad(a,q)+rad(b,q+Math.PI)-d)*deep)}
-    const c={a,b,x:nx,y:ny,d:D};if(deep<.5){c.ax=cx-a.x;c.ay=cy-a.y;c.bx=cx-b.x;c.by=cy-b.y}out.push(c)}}
+    const c={a,b,x:nx,y:ny,d:D};if(deep<.5){c.ax=cx-a.x;c.ay=cy-a.y;c.bx=cx-b.x;c.by=cy-b.y;
+      // two lobes can take turns carrying the load; the contact remembers where it was a moment ago, so the push does not jump from side to side
+      const id=a.id+b.id,t=performance.now(),q=touch.get(id);if(q&&t-q.t<120&&q.x*c.x+q.y*c.y>.3){const k=.3;c.x=q.x+(c.x-q.x)*k;c.y=q.y+(c.y-q.y)*k;const m=Math.hypot(c.x,c.y);c.x/=m;c.y/=m;q.o+=((c.bx*-c.y+c.by*c.x)-q.o)*k;const w=q.o-(c.bx*-c.y+c.by*c.x);c.bx-=c.y*w;c.by+=c.x*w;c.ax-=c.y*w;c.ay+=c.x*w;q.x=c.x;q.y=c.y;q.t=t}else touch.set(id,{x:c.x,y:c.y,o:c.bx*-c.y+c.by*c.x,t})}out.push(c)}}
+const touch=new Map();
 // A shape inside a shape touches the wall with its real outline, at several points at once
 const wd=new Float32Array(NP),wn=new Float32Array(NP*2);
 function wallShape(b,C,rw,w,gap,K){const v=b.w;for(let i=0;i<NP;i++){const x=b.x+v[i*2],y=b.y+v[i*2+1],e=Math.hypot(x,y)||.01,f=(((Math.atan2(y,x)-C.ang)/TAU*NP)%NP+NP)%NP,k=Math.floor(f)%NP,k1=(k+1)%NP,t=f-Math.floor(f),R=(C.sh[k]*(1-t)+C.sh[k1]*t)*C.R-rw,a=(k+NP-1)%NP,c=(k+2)%NP,tx=w[c*2]-w[a*2],ty=w[c*2+1]-w[a*2+1],l=Math.hypot(tx,ty)||1,nx=-ty/l,ny=tx/l;wn[i*2]=nx;wn[i*2+1]=ny;wd[i]=(e-R)*Math.max(.35,-(nx*x+ny*y)/e)}
   const o=[];for(let i=0;i<NP;i++)if(wd[i]>-gap&&wd[i]>=wd[(i+NP-1)%NP]&&wd[i]>wd[(i+1)%NP])o.push(i);o.sort((a,c)=>wd[c]-wd[a]);for(const i of o.slice(0,4))K.push({b,C,x:wn[i*2],y:wn[i*2+1],d:wd[i],bx:v[i*2],by:v[i*2+1],wx:b.x+v[i*2],wy:b.y+v[i*2+1]})}
-// A flat wall (floor or side) touches a shape at its real corners. With true lever arms the weight itself tips it over until it stands on two of them.
-function flat(b,nx,ny,D,gap,K,floor){const w=b.w,H=i=>-(w[i*2]*nx+w[i*2+1]*ny),o=[];for(let i=0;i<NP;i++){const h=H(i);if(D+h>-gap&&h>=H((i+NP-1)%NP)&&h>H((i+1)%NP))o.push([D+h,i])}o.sort((a,c)=>c[0]-a[0]);for(const [d,i] of o.slice(0,3))K.push({b,x:nx,y:ny,d,floor,edge:1,bx:w[i*2],by:w[i*2+1]})}
+// A flat wall (floor or side) touches a shape at its real outline: the outermost points of the contact and the deepest one. With true lever arms the weight itself tips it over until it stands on two of them.
+function flat(b,nx,ny,D,gap,K,floor){const w=b.w;let l=-1,r=-1,m=-1,L=1e9,R=-1e9,M=-1e9;for(let i=0;i<NP;i++){const x=w[i*2],y=w[i*2+1],d=D-x*nx-y*ny;if(d<=-gap)continue;const t=x*ny-y*nx;if(t<L){L=t;l=i}if(t>R){R=t;r=i}if(d>M){M=d;m=i}}
+  for(const i of new Set([l,r,m]))if(i>=0)K.push({b,x:nx,y:ny,d:D-w[i*2]*nx-w[i*2+1]*ny,floor,edge:1,bx:w[i*2],by:w[i*2+1]})}
 const jelly=b=>{if(!b.u){b.u=new Float32Array(NP);b.uv=new Float32Array(NP)}return b};
 function poke(b,a,amp,wd=.38){if(!b?.g||calm||!jellyOn)return;jelly(b);const k=idx(b,Math.cos(a),Math.sin(a)),m=Math.ceil(wd*2.6/TAU*NP);for(let i=-m;i<=m;i++){const q=i/NP*TAU/wd;b.uv[(k+i+NP)%NP]+=amp*Math.exp(-q*q)}}
 function wobble(el){let m=0;for(const b of B.values()){if(!b.u||!b.g)continue;const u=b.u,v=b.uv,n=3,h=Math.min(el,.03)/n,d=Math.exp(-5.2*h);for(let t=0;t<n;t++){let a=u[NP-1];const f=u[0];for(let i=0;i<NP;i++){const c=u[i],z=i<NP-1?u[i+1]:f;v[i]=(v[i]+((a+z-2*c)*2600-c*430)*h)*d;a=c}for(let i=0;i<NP;i++){u[i]=Math.max(-.16,Math.min(.34,u[i]+v[i]*h))}}
@@ -605,10 +609,14 @@ function solve(cid,gx,gy,h,sc){
     if(c.edge){const lv=c.by*-tx+c.bx*ty,s=b.vx*tx+b.vy*ty+lv*b.va,q=-s/(b.im+lv*lv*c.ib)*Math.min(1,26*h),m=c.P*(c.floor?.5:.05),j=Math.max(-m,Math.min(m,q));b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;b.va+=lv*j*c.ib;b.va*=Math.exp(-1.6*h);continue}
     if(c.floor){b.vx*=Math.exp(-.9*h);continue}
     const lb=b.g?(c.bx!=null?c.bx*c.x+c.by*c.y:-b.r):0,la=a?.g?(c.ax!=null?c.ax*c.x+c.ay*c.y:a.r):0,s=(b.vx-(a?a.vx:c.ux))*tx+(b.vy-(a?a.vy:c.uy))*ty+lb*(b.g?b.va:0)-la*(a?.g?a.va:0),j=-s*c.im*Math.min(1,(c.C?16:8)*h);b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;if(b.g){b.va+=lb*j*c.ib;b.va*=Math.exp(-1.3*h)}if(a){a.vx-=tx*j*a.im;a.vy-=ty*j*a.im;if(a.g){a.va-=la*j*c.ia;a.va*=Math.exp(-1.3*h)}}}
-  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*.22,c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
-  if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
-    for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;if(on&&!b.firm&&Math.abs(b.va)<.05){const m=(b.lo+b.hi)/2;b.va+=(m>0?-1:1)*.9*h}}}
-  for(const b of L){const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
+  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*(c.edge?.1:.22),c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
+  // rocking there and back dies out: the first two swings are free, every next one is damped harder. Falling over is one-way, so it is not slowed
+  for(const b of L)if(b.g&&b!==dr&&!b.pull){for(const k of['vx','va']){const v=b[k]*(k==='vx'?sc/60:1),q='s'+k;if(Math.abs(v)>.004&&Math.sign(v)!==b[q]){if(b[q])b.osc=Math.min(9,(b.osc||0)+1);b[q]=Math.sign(v)}}
+    if(b.osc){b.osc*=Math.exp(-.8*h);if(b.osc>2&&b.touch){const k=Math.exp(-(b.osc-2)*2.4*h);b.vx*=k;b.vy*=k;b.va*=k}}}
+  for(const b of L)b.touch=false;for(const c of K){c.b.touch=true;if(c.a)c.a.touch=true}
+  if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3||c.d<-.35/sc)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
+    for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;const m=(b.lo+b.hi)/2;if(on&&!b.firm&&Math.abs(m)<.12&&Math.abs(b.va)<.05)b.va+=(m>0?-1:1)*.9*h}}
+  for(const b of L){const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}if(b.osc>4&&b.touch&&b!==dr&&!b.pull&&v<9&&Math.abs(b.va)<.09)b.vx=b.vy=b.va=0;b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
 }
 function phys(h){const b=cur?B.get(cur):null,s=cur?focusT().s:1;
   if(b){if(!press?.spin)b.va*=Math.exp(-.8*h);b.va=Math.max(-6,Math.min(6,b.va));b.ang+=b.va*h}
