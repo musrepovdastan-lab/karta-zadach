@@ -9,9 +9,10 @@ These came from using the app. Do not undo them while changing something else.
 - **Physics is bouncy, a little calmer than the first version, never jerky.** Shapes rotate, and their contents move when the shape moves.
 - **Walls hold.** A ball inside a shape moves up to the edge, then the shape follows. Leaving, entering and combining happen only after a deliberate hold with a filling ring.
 - **Shapes have weight without losing bounce.** They touch the floor with their real corners and fall over until they stand on two. A shape being pulled follows with a limited force. If something looks weightless, look at contacts and forces first, not at gravity or bounce.
-- **The size slider changes the shapes, not the camera.** The floor and the walls are always the edges of the screen, and the slider stops when nothing bigger fits. Inside an open shape it is a magnifying glass.
+- **The size slider changes the shapes, not the camera.** The floor and the walls are always the edges of the screen, and the slider's track ends exactly at the largest size that fits this map (`zMax`, `limit`), so the knob always reaches the end. When the walls close in, whoever is squeezed pops up over the neighbours, the lightest first (`unjam`); nobody may stay inside anybody else. Inside an open shape it is a magnifying glass.
 - **Lifting is even.** A shape pulled by a ball inside starts at once and its speed grows with the distance to the finger. No dead zone, no sudden take-off.
 - **Balls feel each other.** Slow push: resistance, then the ball goes in. Fast one: the other ball is knocked away. Balls themselves are not jelly, only shapes are, slightly.
+- **Collisions sound like a small wooden toy.** Every ball has a note of its own, shapes give a soft low thump, louder with speed (`knock`, `strike`). At most a few at once, silence at rest, off until switched on in Settings.
 - **Group names are always visible,** along the rim. Task names are visible wherever they fit.
 - **No ceiling** at the top of the field.
 - **Top-level shapes have different colors.** A shape taken out of another one gets its own color.
@@ -42,7 +43,8 @@ Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, 
 ```
 python3 tests/gestures.py   # tapping, combining, pulling out
 python3 tests/calm.py       # a crowded map comes to rest
-python3 tests/size.py       # the size slider: shapes grow, walls stay
+python3 tests/size.py       # the size slider: shapes grow, walls stay, nothing gets stuck
+python3 tests/sound.py      # collisions sound, not all at once (add a folder to get wav files)
 python3 tests/tour.py       # the whole tour, then replay over an existing map
 python3 tests/update.py     # from one version to the next, tasks in place
 python3 tests/sync.py       # two devices, offline edits, QR code, large maps

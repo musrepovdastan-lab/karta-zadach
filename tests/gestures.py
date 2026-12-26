@@ -30,8 +30,9 @@ with sync_playwright() as p:
         for a in (-2.2, -1.57, -.9, 3.1):
             s = Screen(b, phone, NEST)
             X, Y, R = s.spot("Trip")
+            t = max(("Buy tickets", "Pack a bag"), key=lambda t: s.spot(t)[0] * math.cos(a))  # the one on that side, or it meets the other on the way and they combine
             to = (max(6, min(s.size[0] - 6, X + math.cos(a) * R * 1.2)), Y + math.sin(a) * R * 1.2)
-            check(f"ball leaves at angle {a}, phone={phone}", s.drag("Buy tickets", lambda: to, lambda: not s.tasks()["Buy tickets"][0]), s.tasks())
+            check(f"ball leaves at angle {a}, phone={phone}", s.drag(t, lambda: to, lambda: not s.tasks()[t][0]), s.tasks())
             s.g.context.close()
 
     s = Screen(b, setup=FLAT)
