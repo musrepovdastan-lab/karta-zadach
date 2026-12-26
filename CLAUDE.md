@@ -13,7 +13,7 @@ These came from using the app. Do not undo them while changing something else.
 - **Lifting is even.** A shape pulled by a ball inside starts at once and its speed grows with the distance to the finger. No dead zone, no sudden take-off.
 - **Balls feel each other.** Slow push: resistance, then the ball goes in. Fast one: the other ball is knocked away. Balls themselves are not jelly, only shapes are, slightly.
 - **Collisions sound like a small wooden toy.** Every ball has a note of its own, shapes give a soft low thump, louder with speed (`knock`, `strike`). At most a few at once, silence at rest. On by default, with a switch in Settings.
-- **A held ball really grows** (`b.hold` changes the radius that the physics uses) and pushes its neighbours aside. It ends like a soap bubble (`cheer`): one short soft pop, no confetti noise.
+- **A held ball really grows** (`b.hold` changes the radius that the physics uses) and pushes its neighbours aside. It ends with one short low pop (`cheer`), a recording chosen by ear after synthesised ones sounded artificial. Offer recordings to choose from rather than inventing another one.
 - **Group names are always visible,** along the rim. Task names are visible wherever they fit.
 - **No ceiling** at the top of the field.
 - **Top-level shapes have different colors.** A shape taken out of another one gets its own color.

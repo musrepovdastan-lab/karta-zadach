@@ -6,6 +6,7 @@
 | [@noble/curves](https://github.com/paulmillr/noble-curves) 2.5.2, [@noble/hashes](https://github.com/paulmillr/noble-hashes) 2.5.1 | signatures for sync | MIT |
 | [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 | drawing the QR code | MIT |
 | [jsQR](https://github.com/cozmo/jsQR) 1.4.0 | reading the QR code | Apache 2.0, same text as [LICENSE](LICENSE) |
+| [3 Pop Sounds](https://opengameart.org/comment/50638) by wubitog | the pop of a finished task, made lower and softer | CC0 1.0 |
 
 ## @noble/curves, @noble/hashes
 
