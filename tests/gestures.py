@@ -82,5 +82,19 @@ with sync_playwright() as p:
         if k: hops.append(v[k][0] - min(y for y, _ in v[k:k + 40]))
         s.wait(400)
     check("landing on a shape is soft, it hops up", hops and sum(hops) / len(hops) > 6.5, hops)
+    # a ball that is held grows for real: neighbours make room, and they come back if it is released early
+    from size import DEEP
+    GAP = """([t,k])=>{const L=[...T.B.values()],m=L.find(b=>b.n.t===t);let q=-1e9;for(const o of L)if(o!==m&&o.p===m.p&&!o.g)q=Math.max(q,(m.r+o.r-Math.hypot(m.x-o.x,m.y-o.y))/o.r);return [m.r,m.hold||0,q,L.filter(o=>o!==m).map(o=>[o.x,o.y])]}"""
+    s = Screen(b, True, seed(("g", "Essay", "", 1), ("a", "Books", "g", 0), ("b", "Extra", "g", 0), ("c", "Draft", "g", 0)), size=(390, 800), wait=4500)
+    x, y, r = s.spot("Essay"); s.tap(x, y - r * .62); s.wait(2500)
+    x, y, r = s.spot("Books"); r0 = s.js(GAP, ["Books", 0]); s.down(x, y); s.wait(950); q = s.js(GAP, ["Books", 0]); s.up()
+    check("a held ball grows", q[1] > .4 and q[0] > r0[0] * 1.12, (r0[0], q[:2]))
+    check("neighbours make room", q[2] < .12 and max(math.dist(u, v) for u, v in zip(r0[3], q[3])) > 1.5, q)
+    s.wait(1200); q = s.js(GAP, ["Books", 0]); check("released early, it shrinks back", abs(q[0] - r0[0]) < 1 and not s.js("[...T.N.values()].some(n=>n.d)"), q[:2])
+    s = Screen(b, False, seed(("g", "Left", "", 1), ("a", "a", "g", 0), ("h", "Right", "", 1), ("c", "c", "h", 0), ("e", "Ball", "", 0)), size=(560, 800), wait=5000)
+    s.js("""()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t),l=f('Left'),r=f('Right'),e=f('Ball');e.x=(l.x+r.x)/2;e.y=Math.min(l.y-l.r,r.y-r.r)-60;e.vx=e.vy=0}"""); s.wait(4500)
+    x, y, r = s.spot("Ball"); s.down(x, y); worst = 0
+    for _ in range(11): s.wait(80); worst = max(worst, s.js(DEEP)[0])
+    s.up(); check("a ball growing beside shapes does not sink into them", worst < .25, worst)
     b.close()
 finish()

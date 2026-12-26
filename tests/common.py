@@ -9,7 +9,7 @@ subprocess.run([sys.executable, str(ROOT / "build.py")], check=True, stdout=subp
 _page = (ROOT / "dist/task-map.html").read_text("utf-8")
 _page, _n = re.subn(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n', "", _page)  # the peephole changes the script, so its hash no longer fits
 assert _n == 1
-_hook = "window.T={B,scr,strike,get cur(){return cur},get N(){return N},get sel(){return sel},get hand(){return hand},get tour(){return tour},get idle(){return idle},get fit(){return [cams.r.z,zMax,FK]}};let GRAV"
+_hook = "window.T={B,scr,strike,cheer,get cur(){return cur},get N(){return N},get sel(){return sel},get hand(){return hand},get tour(){return tour},get idle(){return idle},get fit(){return [cams.r.z,zMax,FK]}};let GRAV"
 assert _page.count("let GRAV") == 1
 (TMP / "page.html").write_text(_page.replace("let GRAV", _hook), "utf-8")
 

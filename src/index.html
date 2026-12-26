@@ -514,7 +514,7 @@ let lift=0,cardTop=1e9;const scr=id=>{ // screen position of an inner coordinate
   if(id===cur){const c=cam(),z=c.z;if(!cur)return{x:W/2*(1-z)+c.ox,y:FL*(1-z)+c.oy-lift,s:z};const f=focusT(),m=TP+(FL-TP)/2;return{x:W/2+c.ox,y:m+c.oy-lift,s:f.s*z}}const b=B.get(id);if(!b)return null;if(id===''||!inside(cur,id)&&cur!=='')return null;const q=scr(b.p);return q&&{x:q.x+b.x*q.s,y:q.y+b.y*q.s,s:q.s*b.r/b.R}};
 const focusT=()=>{const b=B.get(cur),h=FL-TP,r=Math.min(W*.485,h*.5);return{x:W/2,y:TP+h/2,s:Math.min(2.1,r/(b?.R||120))}};
 function burst(b){const s=scr(b.p);if(!s)return;const x=s.x+b.x*s.s,y=s.y+b.y*s.s,r=b.r*s.s,c=b.p?[PAL[(rootOf(b.n).c||0)%8][1],YEL,PAL[(rootOf(b.n).c||0)%8][2]]:[YEL,'#ff5c3c','#4b5dff'];if(!calm)for(let i=0;i<18;i++){const a=i/18*TAU;parts.push({x:x+Math.cos(a)*r*.7,y:y+Math.sin(a)*r*.7,vx:Math.cos(a)*(110+Math.random()*190),vy:Math.sin(a)*(110+Math.random()*190)-80,r:3+Math.random()*6,c:c[i%3],l:1})}
-  for(const o of B.values())if(o.p===b.p&&o!==b){const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,f=Math.max(0,1-d/(b.r*4))*330;o.vx+=dx/d*f;o.vy+=dy/d*f}tone(300+Math.random()*260,.09)}
+  for(const o of B.values())if(o.p===b.p&&o!==b){const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy)||1,f=Math.max(0,1-d/(b.r*4))*330;o.vx+=dx/d*f;o.vy+=dy/d*f}clap(b,r,x);b.r=Math.max(b.tr,b.r*.6)}
 function party(b){b.va=6;const s=scr(b.p);if(!s||calm)return;const x=s.x+b.x*s.s,y=s.y+b.y*s.s,r=b.r*s.s;for(let i=0;i<90;i++){const a=Math.random()*TAU,v=90+Math.random()*320;parts.push({x:x+Math.cos(a)*r*.8,y:y+Math.sin(a)*r*.8,vx:Math.cos(a)*v,vy:Math.sin(a)*v-170,r:4+Math.random()*8,c:PAL[i%8][0],l:1.6})}[0,90,180].forEach((t,i)=>setTimeout(()=>tone([523,659,784][i],.16),t))}
 /* ---------- sound ---------- */
 // Everything is synthesised: wooden taps for balls, a muffled drop on the wall of a shape, a soft low thump for the shapes themselves.
@@ -527,6 +527,15 @@ function strike(x,out,t,kind,f,v,pan=0){let o=out;if(pan&&x.createStereoPanner){
   if(kind==='tap'){partial(x,o,t,'sine',f,f,.2*v,.34);partial(x,o,t,'sine',f*3.93,f*3.93,.055*v*v+.01*v,.05,.001);partial(x,o,t,'triangle',f*.5,f*.5,.04*v,.2)}
   else if(kind==='drop'){partial(x,o,t,'sine',f*1.3,f,.2*v,.24,.004);partial(x,o,t,'sine',f*2.02,f*2.02,.03*v,.07,.004)}
   else{const q=x.createBiquadFilter();q.type='lowpass';q.frequency.value=380+500*v;q.connect(o);partial(x,q,t,'triangle',f*1.45,f,.34*v,.3,.005);partial(x,q,t,'sine',f*2.4,f*2,.13*v,.12,.004);partial(x,o,t,'sine',f*3.6,f*3,.05*v,.06,.003)}}
+// A finished task: a soft pop of a paper balloon, a puff of air, two small notes of this very ball and a rustle of confetti
+let hiss=null,clapped=0;
+function grain(x,out,t,type,f,f2,q,g,l,a=.002){if(!hiss||hiss.sampleRate!==x.sampleRate){hiss=x.createBuffer(1,x.sampleRate,x.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=x.createBufferSource(),w=x.createBiquadFilter(),e=x.createGain();s.buffer=hiss;w.type=type;w.Q.value=q;w.frequency.setValueAtTime(f,t);if(f2!==f)w.frequency.exponentialRampToValueAtTime(f2,t+l);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(g*.001,t+a+l);s.connect(w).connect(e).connect(out);s.start(t,Math.random()*.7,a+l+.02)}
+function cheer(x,out,t,f,r,pan=0){let o=out;if(pan&&x.createStereoPanner){o=x.createStereoPanner();o.pan.value=pan;o.connect(out)}
+  const b=Math.max(260,Math.min(480,540-r*3));partial(x,o,t,'sine',b,b*.36,.34,.13,.003);grain(x,o,t,'lowpass',2600,500,.4,.3,.16,.004);
+  partial(x,o,t+.035,'sine',f,f,.07,.3,.004);partial(x,o,t+.105,'sine',f*1.5,f*1.5,.055,.36,.004);
+  for(let i=0;i<16;i++){const k=i/16+Math.random()*.05;grain(x,o,t+.05+k*k*.62,'bandpass',2600+Math.random()*3600,2400,1.6,(.2+Math.random()*.2)*(1-k*.8),.03+Math.random()*.04,.003)}}
+function clap(b,r,x){const a=audio(),now=performance.now();if(!a||now-clapped<60)return;clapped=now;cheer(a,bus,a.currentTime+.005,note(b,r),r,Math.max(-.6,Math.min(.6,(x/W*2-1)*.6)))}
 // Every ball has a note of its own: small ones ring higher, and a pile sounds like a small chord
 const NOTES=[262,294,330,392,440,523,587,659,784,880,1047];
 function note(b,r){if(b.key==null){let h=0;for(const c of b.id)h=h*31+c.charCodeAt(0)|0;b.key=Math.abs(h)%4}return NOTES[Math.max(0,Math.min(10,Math.round(8.5-(r-14)/7)-b.key))]}
@@ -632,7 +641,7 @@ function solve(cid,gx,gy,h,sc){
   if(dr&&!dr.g){if(!hand.in){hand.in=new Set();for(const o of L)if(o!==dr&&!o.g&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r-3)hand.in.add(o.id)}else for(const id of hand.in){const o=B.get(id);if(!o||o.p!==dr.p||Math.hypot(o.x-dr.x,o.y-dr.y)>o.r+dr.r+1)hand.in.delete(id)}
     for(const o of L)o.held=o!==dr&&!o.g&&!o.done&&!hand.in.has(o.id)&&(hand.sp<430||tour?.sand)&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r+4/sc}
   const link=hand?chain():[];for(const b of L){b.pw=!!b.pn;b.pn=null}
-  for(const b of L){if(b.nap){b.im=0;world(b,b.r);continue}b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r)*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:hand&&b.held?200:1));if(hand&&b.held){const k=Math.exp(-14*h);b.vx*=k;b.vy*=k}
+  for(const b of L){if(b.nap){b.im=0;world(b,b.r);continue}b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r)*(b===dr?(hand.cat?1:6):b.pull?4:hand?.cat===b.id?60:hand&&b.held?200:b.hold?6:1));if(hand&&b.held){const k=Math.exp(-14*h);b.vx*=k;b.vy*=k}
     if(b===dr){const k=1-Math.exp(-h*30),lim=Math.min(1,(hand.cat?14:hand.bump?28:b.pw?45:110)/(Math.hypot(hand.ex,hand.ey)||1)),fx=(hand.ex*lim/sc*16-b.vx)*k,fy=(hand.ey*lim/sc*16-b.vy)*k;b.vx+=fx;b.vy+=fy;
       if(b.g){const F=fy-GRAV/sc*h;b.va+=Math.max(-.6,Math.min(.6,(hand.lx*F-hand.ly*fx)/(b.r*b.r)*1.3))+(b.vx/b.r*.45-b.va)*Math.min(1,1.6*h)}}
     else if(hand&&(hand.cat===b.id||hand.go==='+'+b.id||hand.in?.has(b.id)&&hand.lift)){const k=Math.exp(-13*h);b.vx*=k;b.vy*=k;b.va*=k}
@@ -652,7 +661,7 @@ function solve(cid,gx,gy,h,sc){
   if(!C)unjam(L,K,h,dr);
   if(C&&link.length){const t=performance.now();for(const c of K)if(c.C&&c.d>-gap&&link.includes(c.b)&&(!c.b.pn||c.d>c.b.pd)){c.b.pn={x:c.x,y:c.y};c.b.pd=c.d;c.b.pt=t}}
   if(!C&&L.some(b=>b.nap)){const n=new Map();
-    for(const c of K){const{a,b}=c;for(const [q,o] of [[b,a],[a,b]])if(q?.nap){if(c.d>-gap)n.set(q,(n.get(q)||0)+1);if(o&&!o.nap&&(o===dr||o.pull||Math.abs(((b.vx-(a?.vx||0))*c.x+(b.vy-(a?.vy||0))*c.y)*sc)>WAKE&&c.d>-gap*.5))q.stir=1}}
+    for(const c of K){const{a,b}=c;for(const [q,o] of [[b,a],[a,b]])if(q?.nap){if(c.d>-gap)n.set(q,(n.get(q)||0)+1);if(o&&!o.nap&&(o===dr||o.hold&&c.d>0||o.pull||Math.abs(((b.vx-(a?.vx||0))*c.x+(b.vy-(a?.vy||0))*c.y)*sc)>WAKE&&c.d>-gap*.5))q.stir=1}}
     for(const b of L)if(b.nap){b.lost=(n.get(b)||0)<b.nap?(b.lost||0)+h:0;if(b.stir||b.lost>(n.get(b)?.2:.04)){wakeUp(b);b.im=1/(b.r*Math.sqrt(b.r/38))}b.stir=0}
     for(let i=K.length-1;i>=0;i--)if(K[i].b.nap&&(!K[i].a||K[i].a.nap))K.splice(i,1)}
   // target velocity: a soft bounce only after a noticeable hit
@@ -681,7 +690,7 @@ function frame(t){raf=0;const el=Math.min(.034,(t-last)/1000||.016);last=t;let m
   if(press?.b&&!press.moved&&!press.b.g&&!press.b.done&&may('pop')){press.h=(t-press.t-260)/900;if(press.h>=1){const id=press.b.id;press.b.hold=0;press=null;hand=null;sel=null;pop(id)}else press.b.hold=Math.max(0,press.h);mv=9}
   fel+=(el-fel)*.12;const ns=Math.max(2,Math.min(4,Math.round(fel*150)));for(let i=0;i<ns;i++)phys(fel/ns);sway();if(hand)gate(fel,t);mv=Math.max(mv,wobble(el));
   const e=1-Math.exp(-el*7);
-  for(const b of B.values()){const v=cur===''||b.id!==cur&&inside(cur,b.id);b.r+=(b.tr-b.r)*e;b.sqT*=Math.exp(-el*9);b.sq+=(b.sqT-b.sq)*(1-Math.exp(-el*16));if(b.hold&&!(press?.b===b)){b.hold*=.8;if(b.hold<.01)b.hold=0}
+  for(const b of B.values()){const v=cur===''||b.id!==cur&&inside(cur,b.id);{const to=b.tr*(1+(b.hold||0)*.38);b.r+=(to-b.r)*(b.hold?1-Math.exp(-el*20):e)}b.sqT*=Math.exp(-el*9);b.sq+=(b.sqT-b.sq)*(1-Math.exp(-el*16));if(b.hold&&!(press?.b===b)){b.hold*=.8;if(b.hold<.01)b.hold=0}
     if(b.g){b.R+=(b.tR-b.R)*e;b.rw+=(b.trw-b.rw)*e;let d=0;for(let i=0;i<NP;i++){const q=b.ts[i]-b.sh[i];b.sh[i]+=q*e;d=Math.max(d,Math.abs(q))}if(d>.002){b.mnV=null;mv=9}}
     if(Math.abs(b.tr-b.r)>.3)mv=9;if(v){const c=b.p===cur?(cur?focusT().s:1):.6;mv=Math.max(mv,Math.hypot(b.vx,b.vy)*c/5,Math.abs(b.va)*14);if(b.g&&!cur&&!b.p){b.slow=b.firm===false&&Math.abs(b.va)<.08?(b.slow||0)+el:0;if(b.firm===false&&b.slow<2)mv=Math.max(mv,5)}}}
   if(!cur&&climb)mv=9;if(!cur&&!hand&&ready&&mv<6){tight+=el;if(tight>.35){tight=0;const top=peak();if(top<TP-26&&FK>.55){FK*=Math.max(.88,1-(TP-26-top)/Math.max(300,FL-TP)*.8);sync();mv=9}}}else tight=0;
@@ -694,7 +703,7 @@ function frame(t){raf=0;const el=Math.min(.034,(t-last)/1000||.016);last=t;let m
 /* ---------- drawing ---------- */
 function outline(b,x,y,r,m=0,g=cx){const c=Math.cos(b.ang),s=Math.sin(b.ang),P=i=>{i=(i+NP)%NP;const q=(b.sh[i]+(b.u?b.u[i]:0))*r-m;return[x+(CS[i]*c-SN[i]*s)*q,y+(CS[i]*s+SN[i]*c)*q]};g.beginPath();let [ax,ay]=P(0),[bx,by]=P(1);g.moveTo((ax+bx)/2,(ay+by)/2);for(let i=1;i<=NP;i++){[ax,ay]=P(i);[bx,by]=P(i+1);g.quadraticCurveTo(ax,ay,(ax+bx)/2,(ay+by)/2)}g.closePath()}
 function ball(b,S,lvl){const n=b.n;let x=S.x+b.x*S.s,y=S.y+b.y*S.s,r=b.r*S.s;
-  const P=pal(n),h=b.hold||0,yel=!b.done&&forDay(n);r*=1+h*.38;if(hand?.b===b)r*=1.06;if(h>.35)x+=Math.sin(performance.now()/38)*h*1.6;
+  const P=pal(n),h=b.hold||0,yel=!b.done&&forDay(n);if(hand?.b===b)r*=1.06;if(h>.35)x+=Math.sin(performance.now()/38)*h*1.6;
   const free=!n.p;let bg=free?(dark?'#f6f4fb':INK):b.done?(lvl%2?P[2]:P[0]):P[1],fg=free?(dark?INK:'#fff'):P[2];if(yel){bg=YEL;fg=INK}if(b.done&&free)bg=dark?'#55525f':'#c9c6d2';
   cx.globalAlpha=onlyDay&&!forDay(n)?.16:1;
   cx.save();cx.translate(x,y);if(b.sq>.01){cx.rotate(b.sa||0);cx.scale(1-b.sq,1+b.sq*.7);cx.rotate(-(b.sa||0))}
