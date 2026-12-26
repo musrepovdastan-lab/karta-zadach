@@ -518,7 +518,7 @@ function burst(b){const s=scr(b.p);if(!s)return;const x=s.x+b.x*s.s,y=s.y+b.y*s.
 function party(b){b.va=6;const s=scr(b.p);if(!s||calm)return;const x=s.x+b.x*s.s,y=s.y+b.y*s.s,r=b.r*s.s;for(let i=0;i<90;i++){const a=Math.random()*TAU,v=90+Math.random()*320;parts.push({x:x+Math.cos(a)*r*.8,y:y+Math.sin(a)*r*.8,vx:Math.cos(a)*v,vy:Math.sin(a)*v-170,r:4+Math.random()*8,c:PAL[i%8][0],l:1.6})}[0,90,180].forEach((t,i)=>setTimeout(()=>tone([523,659,784][i],.16),t))}
 /* ---------- sound ---------- */
 // Everything is synthesised: wooden taps for balls, a muffled drop on the wall of a shape, a soft low thump for the shapes themselves.
-let ac=null,bus=null,sound=!!store.get('sound'),knocks=[];
+let ac=null,bus=null,sound=store.get('sound')!==false,knocks=[];
 function audio(){if(!sound||document.hidden)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();bus=ac.createGain();bus.gain.value=.9;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.003;c.release.value=.16;bus.connect(c).connect(ac.destination)}if(ac.state!=='running')ac.resume().catch(()=>{})}catch{return null}return ac}
 function partial(x,out,t,type,f,f2,g,l,a=.002){const o=x.createOscillator(),e=x.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2!==f)o.frequency.exponentialRampToValueAtTime(f2,t+Math.min(.07,l));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(g*.001,t+a+l);o.connect(e).connect(out);o.start(t);o.stop(t+a+l+.02)}
 function tone(f,l){const x=audio();if(x)partial(x,bus,x.currentTime,'sine',f,f*1.6,.13,l)}
@@ -527,15 +527,13 @@ function strike(x,out,t,kind,f,v,pan=0){let o=out;if(pan&&x.createStereoPanner){
   if(kind==='tap'){partial(x,o,t,'sine',f,f,.2*v,.34);partial(x,o,t,'sine',f*3.93,f*3.93,.055*v*v+.01*v,.05,.001);partial(x,o,t,'triangle',f*.5,f*.5,.04*v,.2)}
   else if(kind==='drop'){partial(x,o,t,'sine',f*1.3,f,.2*v,.24,.004);partial(x,o,t,'sine',f*2.02,f*2.02,.03*v,.07,.004)}
   else{const q=x.createBiquadFilter();q.type='lowpass';q.frequency.value=380+500*v;q.connect(o);partial(x,q,t,'triangle',f*1.45,f,.34*v,.3,.005);partial(x,q,t,'sine',f*2.4,f*2,.13*v,.12,.004);partial(x,o,t,'sine',f*3.6,f*3,.05*v,.06,.003)}}
-// A finished task: a soft pop of a paper balloon, a puff of air, two small notes of this very ball and a rustle of confetti
+// A finished task: a soap bubble. The pitch jumps up while the sound is already fading, then a tiny drop
 let hiss=null,clapped=0;
-function grain(x,out,t,type,f,f2,q,g,l,a=.002){if(!hiss||hiss.sampleRate!==x.sampleRate){hiss=x.createBuffer(1,x.sampleRate,x.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
-  const s=x.createBufferSource(),w=x.createBiquadFilter(),e=x.createGain();s.buffer=hiss;w.type=type;w.Q.value=q;w.frequency.setValueAtTime(f,t);if(f2!==f)w.frequency.exponentialRampToValueAtTime(f2,t+l);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+a);e.gain.exponentialRampToValueAtTime(g*.001,t+a+l);s.connect(w).connect(e).connect(out);s.start(t,Math.random()*.7,a+l+.02)}
-function cheer(x,out,t,f,r,pan=0){let o=out;if(pan&&x.createStereoPanner){o=x.createStereoPanner();o.pan.value=pan;o.connect(out)}
-  const b=Math.max(260,Math.min(480,540-r*3));partial(x,o,t,'sine',b,b*.36,.34,.13,.003);grain(x,o,t,'lowpass',2600,500,.4,.3,.16,.004);
-  partial(x,o,t+.035,'sine',f,f,.07,.3,.004);partial(x,o,t+.105,'sine',f*1.5,f*1.5,.055,.36,.004);
-  for(let i=0;i<16;i++){const k=i/16+Math.random()*.05;grain(x,o,t+.05+k*k*.62,'bandpass',2600+Math.random()*3600,2400,1.6,(.2+Math.random()*.2)*(1-k*.8),.03+Math.random()*.04,.003)}}
-function clap(b,r,x){const a=audio(),now=performance.now();if(!a||now-clapped<60)return;clapped=now;cheer(a,bus,a.currentTime+.005,note(b,r),r,Math.max(-.6,Math.min(.6,(x/W*2-1)*.6)))}
+function grain(x,out,t,type,f,g,l){if(!hiss||hiss.sampleRate!==x.sampleRate){hiss=x.createBuffer(1,x.sampleRate>>2,x.sampleRate);const d=hiss.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=x.createBufferSource(),w=x.createBiquadFilter(),e=x.createGain();s.buffer=hiss;w.type=type;w.frequency.value=f;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(g*.001,t+l);s.connect(w).connect(e).connect(out);s.start(t,Math.random()*.1,l+.01)}
+function cheer(x,out,t,r,pan=0){let o=out;if(pan&&x.createStereoPanner){o=x.createStereoPanner();o.pan.value=pan;o.connect(out)}
+  const f=Math.max(330,Math.min(620,700-r*5))*(.94+Math.random()*.12);partial(x,o,t,'sine',f,f*2.7,.36,.18,.01);partial(x,o,t,'sine',f*2,f*4.6,.05,.07,.006);grain(x,o,t,'bandpass',2600,.09,.018);partial(x,o,t+.075,'sine',f*2.3,f*3.9,.07,.07,.008)}
+function clap(b,r,x){const a=audio(),now=performance.now();if(!a||now-clapped<60)return;clapped=now;cheer(a,bus,a.currentTime+.005,r,Math.max(-.6,Math.min(.6,(x/W*2-1)*.6)))}
 // Every ball has a note of its own: small ones ring higher, and a pile sounds like a small chord
 const NOTES=[262,294,330,392,440,523,587,659,784,880,1047];
 function note(b,r){if(b.key==null){let h=0;for(const c of b.id)h=h*31+c.charCodeAt(0)|0;b.key=Math.abs(h)%4}return NOTES[Math.max(0,Math.min(10,Math.round(8.5-(r-14)/7)-b.key))]}

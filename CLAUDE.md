@@ -12,8 +12,8 @@ These came from using the app. Do not undo them while changing something else.
 - **The size slider changes the shapes, not the camera.** The floor and the walls are always the edges of the screen, and the slider's track ends exactly at the largest size that fits this map (`zMax`, `limit`), so the knob always reaches the end. When the walls close in, whoever is squeezed pops up over the neighbours, the lightest first (`unjam`); nobody may stay inside anybody else. Inside an open shape it is a magnifying glass.
 - **Lifting is even.** A shape pulled by a ball inside starts at once and its speed grows with the distance to the finger. No dead zone, no sudden take-off.
 - **Balls feel each other.** Slow push: resistance, then the ball goes in. Fast one: the other ball is knocked away. Balls themselves are not jelly, only shapes are, slightly.
-- **Collisions sound like a small wooden toy.** Every ball has a note of its own, shapes give a soft low thump, louder with speed (`knock`, `strike`). At most a few at once, silence at rest, off until switched on in Settings.
-- **A held ball really grows** (`b.hold` changes the radius that the physics uses) and pushes its neighbours aside. It ends with a soft pop of a paper balloon and a rustle of confetti (`cheer`).
+- **Collisions sound like a small wooden toy.** Every ball has a note of its own, shapes give a soft low thump, louder with speed (`knock`, `strike`). At most a few at once, silence at rest. On by default, with a switch in Settings.
+- **A held ball really grows** (`b.hold` changes the radius that the physics uses) and pushes its neighbours aside. It ends like a soap bubble (`cheer`): one short soft pop, no confetti noise.
 - **Group names are always visible,** along the rim. Task names are visible wherever they fit.
 - **No ceiling** at the top of the field.
 - **Top-level shapes have different colors.** A shape taken out of another one gets its own color.
