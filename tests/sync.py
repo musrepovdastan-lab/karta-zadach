@@ -1,9 +1,11 @@
 """Sync between devices through two local relays, one of the three addresses being dead on purpose."""
-import json, subprocess, time
+import json, shutil, subprocess, time
 from PIL import Image
 from common import ROOT, TMP, check as ok, finish
 from playwright.sync_api import sync_playwright
-srv=subprocess.Popen(['python3','-m','http.server','8124'],cwd=ROOT/'dist',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+WEB=TMP/'web';shutil.copytree(ROOT/'dist',WEB);_f=WEB/'index.html';_t=_f.read_text('utf-8');assert ' wss:;' in _t
+_f.write_text(_t.replace(' wss:;',' wss: ws:;',1),'utf-8')  # the relays of this test are local and have no certificate
+srv=subprocess.Popen(['python3','-m','http.server','8124'],cwd=WEB,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 rl=lambda p:subprocess.Popen(['node',str(ROOT/'tests/relay.cjs'),str(p)])
 R=[rl(7001),rl(7002)];time.sleep(1)
 U='http://localhost:8124/';INIT="window.TaskMapRelays=['ws://localhost:7001','ws://localhost:7002','ws://localhost:7999']"

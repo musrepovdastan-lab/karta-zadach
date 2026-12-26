@@ -47,11 +47,30 @@ links = """<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 """
 assert html.count("</title>\n") == 1
+
+# The license texts travel with every copy of the page, as the licenses ask
+texts = [("THIRD-PARTY PARTS", "THIRD_PARTY.md"), ("ONEST", "fonts/Onest-OFL.txt"), ("UNBOUNDED", "fonts/Unbounded-OFL.txt"), ("TASK MAP AND JSQR", "LICENSE")]
+notices = "\n\n".join(f"===== {name} =====\n\n" + (root / file).read_text("utf-8").strip() for name, file in texts)
+assert "</script" not in notices and html.count("</body>") == 1
+html = html.replace("</body>", f'<script type="text/plain" id="licenses">\n{notices}\n</script>\n</body>')
+
+
+def guard(page):
+    """Only the scripts written here may run, and the page may talk only to its own site and to the sync relays."""
+    code = re.findall(r"<script>(.*?)</script>", page, re.S)
+    assert len(code) == 2, "expected the libraries and the main script"
+    hashes = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(c.encode()).digest()).decode() + "'" for c in code)
+    origin = re.match(r"https?://[^/]+", site)[0]
+    rules = (f"default-src 'none'; script-src {hashes}; style-src 'unsafe-inline'; font-src data:; img-src 'self' data: blob:; media-src blob: mediastream:; "
+             f"connect-src 'self' {origin} wss:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'")
+    return page.replace('<meta charset="utf-8">\n', f'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="{rules}">\n', 1)
+
+
 shutil.rmtree(dist, ignore_errors=True)
 dist.mkdir()
-page = html.replace("</title>\n", "</title>\n" + head + links)
+page = guard(html.replace("</title>\n", "</title>\n" + head + links))
 (dist / "index.html").write_text(page, "utf-8")
-(dist / "task-map.html").write_text(html.replace("</title>\n", "</title>\n" + head), "utf-8")
+(dist / "task-map.html").write_text(guard(html.replace("</title>\n", "</title>\n" + head)), "utf-8")
 version = hashlib.sha256(page.encode()).hexdigest()[:10]
 (dist / "sw.js").write_text((root / "src/sw.js").read_text("utf-8").replace("__VERSION__", version), "utf-8")
 (dist / "version.json").write_text(json.dumps({"build": build, "sha256": hashlib.sha256(page.encode()).hexdigest(), "minNative": MIN_NATIVE}), "utf-8")

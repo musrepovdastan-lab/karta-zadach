@@ -28,6 +28,14 @@ These came from using the app. Do not undo them while changing something else.
 
 Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, the application id or the signing key: the tasks live under them.
 
+## Safety
+
+- No keys, passwords or personal data in the repository. `sideload.keystore` is public on purpose.
+- `build.py` adds a content policy with the hashes of our two scripts: no inline handlers (`onclick="…"`), no scripts or addresses from elsewhere. A new address must be added in `guard()`.
+- Text that people write, load or receive goes into the page through `esc()` or `textContent`; everything from a file or from sync passes `clean()` and `okId()`.
+- The license texts of fonts and libraries are put into the page by `build.py`. A new library means a new entry in `THIRD_PARTY.md`.
+- Actions are pinned to commits, not to tags.
+
 ## Things that have broken before
 
 - Two functions with the same name in one script: the later one silently wins. `build.py` now refuses such a build.
@@ -47,6 +55,7 @@ python3 tests/size.py       # the size slider: shapes grow, walls stay, nothing 
 python3 tests/sound.py      # collisions sound, not all at once (add a folder to get wav files)
 python3 tests/tour.py       # the whole tour, then replay over an existing map
 python3 tests/update.py     # from one version to the next, tasks in place
+python3 tests/safe.py       # hostile text, content policy, license texts
 python3 tests/sync.py       # two devices, offline edits, QR code, large maps
 ```
 

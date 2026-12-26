@@ -57,4 +57,4 @@ The APK is signed with `android/app/sideload.keystore`, which is public: it lets
 
 ## License
 
-[Apache 2.0](LICENSE). Third-party parts are listed in [THIRD_PARTY.md](THIRD_PARTY.md).
+[Apache 2.0](LICENSE). Third-party parts are listed in [THIRD_PARTY.md](THIRD_PARTY.md); all license texts are also inside the page itself.
