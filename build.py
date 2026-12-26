@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds dist/: the site (index.html with fonts and scripts inside, service worker, icons) and the same page as one file, task-map.html."""
-import base64, hashlib, json, os, pathlib, re, shutil
+import base64, hashlib, json, os, pathlib, re, shutil, subprocess
 
 root = pathlib.Path(__file__).parent
 dist = root / "dist"
@@ -23,6 +23,10 @@ html, n = re.subn(r'<link rel="stylesheet" href="https://fonts\.googleapis\.com[
 assert n == 1, "font link not found"
 names = re.findall(r"^(?:async )?function (\w+)", html, re.M)
 assert len(names) == len(set(names)), f"functions defined twice: {sorted({n for n in names if names.count(n) > 1})}"
+if shutil.which("node"):  # any other name declared twice would leave a dead page
+    for code in re.findall(r"<script>(.*?)</script>", html, re.S):
+        test = subprocess.run(["node", "--check", "-"], input=code.encode(), capture_output=True)
+        assert not test.returncode, test.stderr.decode()[-600:]
 html = re.sub(r'<meta name="claude:search"[^>]*>\n?', "", html)
 vendor = (root / "src/vendor.js").read_text("utf-8")
 assert "</script" not in vendor
