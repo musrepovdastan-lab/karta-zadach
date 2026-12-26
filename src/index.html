@@ -368,7 +368,8 @@ const DICT=[
 ["You have the latest version", "У тебя последняя версия", "Сенде соңғы нұсқа"],
 ["Could not check. Is there internet?", "Не получилось проверить. Есть интернет?", "Тексеру мүмкін болмады. Интернет бар ма?"],
 ["Updated. Your tasks are in place", "Обновлено. Все задачи на месте", "Жаңартылды. Тапсырмаларың орнында"],
-["Version {}", "Версия {}", "{} нұсқасы"]];
+["Version {}", "Версия {}", "{} нұсқасы"],
+["Bigger will not fit on the screen", "Крупнее на экран не влезет", "Бұдан үлкені экранға сыймайды"]];
 const TR={ru:new Map(DICT.map(d=>[d[0],d[1]])),kk:new Map(DICT.map(d=>[d[0],d[2]]))};let lang=[store.get('lang'),document.documentElement.lang,'en'].find(l=>['en','ru','kk'].includes(l));
 const _t=s=>lang==='en'?s:TR[lang].get(s)??s,_f=(s,v)=>_t(s).replace('{}',()=>v);
 const statics=[];{const skip=new Set(['st','zv','hint','rows','card','qr','s-st','th','ts','tp','tl','tn','nu','vn']),w=e=>{for(const a of['aria-label','title','placeholder'])if(e.hasAttribute(a))statics.push([e,a,e.getAttribute(a)]);if(skip.has(e.id))return;for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim())statics.push([n,'',n.data.trim()]);else if(n.nodeType===1)w(n)};w(app)}
@@ -477,24 +478,28 @@ function wake(){idle=0;quiet=0;if(!raf){last=performance.now();raf=requestAnimat
 function sync(first){
   for(const id of [...B.keys()])if(!N.has(id))B.delete(id);
   const R=ch('');{const q=[W,H,...[...N.values()].map(n=>n.id+n.p+n.t.length+!!n.d)].join();if(q!==FS){FS=q;FK=Math.min(1,FK*1.12)}}
-  const rank=[...R].sort((a,b)=>isG(b)-isG(a)||leaves(b).length-leaves(a).length);let k=1;for(let it=0;it<3;it++){need=new Map();let tot=0,big=1;for(const n of R){const q=isG(n)?innerR(n):n.d?16:fit(n.t).r;tot+=(q+4)**2*Math.PI*(isG(n)?area(shapeOf(n)):1);if(isG(n))big=Math.max(big,q)}
-  k=Math.min(tour?.sand?Math.min(2.3,Math.max(1.5,W/420)):1.3,Math.sqrt((W<500?.76:.66)*W*Math.max(200,FL-TP)/Math.max(1,tot)),Math.min(W,FL-TP)*.485/big)*FK;VS=cur?Math.min(2.1,Math.min(W*.485,(FL-TP)*.5)/innerR(N.get(cur)))*cams.f.z:k*cams.r.z}
+  const rank=[...R].sort((a,b)=>isG(b)-isG(a)||leaves(b).length-leaves(a).length);let k=1;for(let it=0;it<3;it++){need=new Map();let tot=0,big=1,two=1;for(const n of R){const q=isG(n)?innerR(n):n.d?16:fit(n.t).r;tot+=(q+4)**2*Math.PI*(isG(n)?area(shapeOf(n)):1);if(isG(n)){if(q>big){two=big;big=q}else two=Math.max(two,q)}}
+  k=Math.min(tour?.sand?Math.min(2.3,Math.max(1.5,W/420)):1.3,Math.sqrt((W<500?.76:.66)*W*Math.max(200,FL-TP)/Math.max(1,tot)),Math.min(W,FL-TP)*.485/big)*FK;if(!cur&&!tour){const f=Math.min(Math.sqrt((W<500?.82:.76)*W*Math.max(200,FL-TP)/Math.max(1,tot)),Math.min(W,FL-TP)*.485/big,Math.max(W,FL-TP)*.49/(big+two))*FK/k;zMax=Math.max(1,Math.min(2.2,R.length?f:1));if(cams.r.z>zMax)resize(zMax)}VS=cur?Math.min(2.1,Math.min(W*.485,(FL-TP)*.5)/innerR(N.get(cur)))*cams.f.z:k*cams.r.z}
   for(const n of N.values()){const g=isG(n),p=n.p&&N.has(n.p)?n.p:'';let b=B.get(n.id);const f=fit(n.t);
     const r=g?innerR(n)*(p?1:k):n.d?(p?13:15):p?f.r:Math.max(26,f.r*k);
     if(!b||b.p!==p&&!b.put){const sib2=ch(p),i=sib2.indexOf(n),m=sib2.length,a=i*2.4;let x,y;
-      if(!p){const j=rank.indexOf(n);x=W*(.18+.64*((j*.618+.12)%1));y=first?FL-(FL-TP)*(.12+.85*j/m)-(calm?0:H*.5):FL-FL/Math.min(1,cams.r.z)-r-20}else{const q=innerR(N.get(p))*.55*Math.sqrt((i+.5)/m);x=first||m<3?Math.cos(a)*q:(Math.random()-.5)*40;y=first?Math.sin(a)*q:-q*.7}
+      if(!p){const j=rank.indexOf(n);x=W*(.18+.64*((j*.618+.12)%1));y=first?FL-(FL-TP)*(.12+.85*j/m)-(calm?0:H*.5):FL-FL/cams.r.z-r-20}else{const q=innerR(N.get(p))*.55*Math.sqrt((i+.5)/m);x=first||m<3?Math.cos(a)*q:(Math.random()-.5)*40;y=first?Math.sin(a)*q:-q*.7}
       if(p&&!first&&b)[x,y]=freeSpot(p,n.id,r,x,y);
       b={...(b||{ang:g?.3*i:0,va:0,g:0,sh:shapeOf(n).slice(),R:g?innerR(n):120}),id:n.id,p,x,y,vx:0,vy:0,lx:0,ly:0,sqT:0,r:first?r:r*.3,ax:0,ay:0,sq:0,done:!!n.d};B.set(n.id,b)}
     b.p=p;b.put=0;b.tr=r;if(!b.g&&g){b.sh=new Float32Array(NP).fill(1);b.R=innerR(n);b.va=1.5}b.g=g;b.n=n;if(g){b.trw=rimOf(n);b.rw??=b.trw;b.tR=innerR(n);b.ts=shapeOf(n)}
     if(!g&&b.done!==!!n.d){b.done=!!n.d;if(n.d)burst(b,!g)}
     const fin=g&&isDone(n);if(g){if(b.fin===false&&fin)party(b);b.fin=fin}}
   wake()}
-// Zoom: one for the field (remembered), one for an open shape. Below 100% the walls move apart, above it the field can be panned.
+// On the field the slider changes the size of the shapes themselves: the floor and the walls are always the edges of the screen, and it stops when nothing bigger fits.
+// Inside an open shape it is a magnifying glass, and the view can be panned.
 const cams={r:{z:Math.max(.45,Math.min(2.2,+store.get('zoom')||1)),ox:0,oy:0},f:{z:1,ox:0,oy:0}},cam=()=>cur?cams.f:cams.r;
-const side=()=>cur?0:Math.max(0,(W/cams.r.z-W)/2);
-const topOf=()=>{let t=FL;for(const n of ch('')){const b=B.get(n.id);if(b)t=Math.min(t,b.y-(b.g?sup(b,-Math.PI/2):b.r))}return t};
-function clampCam(){const c=cam(),z=c.z,x=Math.max(0,W*(z-1)/2);c.ox=Math.max(-x,Math.min(x,c.ox));if(cur){const y=Math.max(0,(FL-TP)*(z-1)/2);c.oy=Math.max(-y,Math.min(y,c.oy))}else c.oy=Math.max(0,Math.min(z>1?Math.max(0,TP-FL*(1-z)-topOf()*z):0,c.oy))}
-function setZoom(z,fx=W/2,fy=(TP+FL)/2){if(tour)return;z=Math.max(.45,Math.min(2.2,z));if(Math.abs(z-1)<.035)z=1;const c=cam(),a=scr(cur),wx=(fx-a.x)/a.s,wy=(fy-a.y)/a.s;c.z=z;const b=scr(cur);c.ox+=fx-(b.x+wx*b.s);c.oy+=fy-(b.y+wy*b.s);clampCam();if(!cur)store.set('zoom',z);if(ready)sync();showZoom()}
+const side=()=>cur?0:(W/cams.r.z-W)/2;
+let zMax=2.2;
+function clampCam(){const c=cam(),z=c.z,x=Math.max(0,W*(z-1)/2);c.ox=Math.max(-x,Math.min(x,c.ox));if(cur){const y=Math.max(0,(FL-TP)*(z-1)/2);c.oy=Math.max(-y,Math.min(y,c.oy))}else c.ox=c.oy=0}
+// Everyone stays where they are on the screen and only grows or shrinks
+function resize(z){const q=cams.r.z/z;cams.r.z=z;if(q===1)return;for(const n of ch('')){const b=B.get(n.id);if(!b)continue;wakeUp(b);b.x=W/2+(b.x-W/2)*q;b.y=FL-b.r-(FL-b.r-b.y)*q}}
+function setZoom(z,fx=W/2,fy=(TP+FL)/2){if(tour)return;if(!cur){if(z>zMax+.01){z=zMax;if(cams.r.z>=zMax-.02&&!told.has('zmax')){told.add('zmax');say(_t('Bigger will not fit on the screen'))}}z=Math.max(.45,z);if(Math.abs(z-1)<.035&&zMax>=1)z=1;if(z!==cams.r.z)FK=1;resize(z);clampCam();store.set('zoom',z);if(ready)sync();return showZoom()}
+  z=Math.max(.45,Math.min(2.2,z));if(Math.abs(z-1)<.035)z=1;const c=cam(),a=scr(cur),wx=(fx-a.x)/a.s,wy=(fy-a.y)/a.s;c.z=z;const b=scr(cur);c.ox+=fx-(b.x+wx*b.s);c.oy+=fy-(b.y+wy*b.s);clampCam();if(ready)sync();showZoom()}
 let lift=0,cardTop=1e9;const scr=id=>{ // screen position of an inner coordinate system: x, y, scale
   if(id===cur){const c=cam(),z=c.z;if(!cur)return{x:W/2*(1-z)+c.ox,y:FL*(1-z)+c.oy-lift,s:z};const f=focusT(),m=TP+(FL-TP)/2;return{x:W/2+c.ox,y:m+c.oy-lift,s:f.s*z}}const b=B.get(id);if(!b)return null;if(id===''||!inside(cur,id)&&cur!=='')return null;const q=scr(b.p);return q&&{x:q.x+b.x*q.s,y:q.y+b.y*q.s,s:q.s*b.r/b.R}};
 const focusT=()=>{const b=B.get(cur),h=FL-TP,r=Math.min(W*.485,h*.5);return{x:W/2,y:TP+h/2,s:Math.min(2.1,r/(b?.R||120))}};
@@ -505,7 +510,7 @@ let ac=null,sound=!!store.get('sound');function tone(f,l){if(!sound)return;try{a
 
 /* Physics: contacts are collected once a step, velocities are solved with accumulated impulses,
    and overlap is removed softly and separately, so a pile rests calmly. All speeds are in screen pixels. */
-let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const WAKE=70,DRAG=.35,BMIN=120,VMAX=1700,TOW=46;
+let GRAV=1120,BOUNCE=.36,jellyOn=store.get('jelly')!==false;const WAKE=70,DRAG=.35,BMIN=120,VMAX=1700,TOW=9;
 const segN=(x1,y1,x2,y2,px,py)=>{const ex=x2-x1,ey=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*ex+(py-y1)*ey)/(ex*ex+ey*ey||1)));return[x1+ex*t,y1+ey*t]};
 function world(b,r,m=0){const w=b.w||(b.w=new Float32Array(NP*2)),c=Math.cos(b.ang),s=Math.sin(b.ang);for(let i=0;i<NP;i++){const q=b.sh[i]*r-m;w[i*2]=(CS[i]*c-SN[i]*s)*q;w[i*2+1]=(CS[i]*s+SN[i]*c)*q}return w}
 const idx=(b,x,y)=>((Math.round((Math.atan2(y,x)-b.ang)/TAU*NP)%NP)+NP)%NP;
@@ -515,21 +520,18 @@ function pair(a,b,gap,out){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01;
   if(a.g!==b.g){const S=a.g?a:b,o=a.g?b:a,q=a.g?1:-1,ox=o.x-S.x,oy=o.y-S.y;
     if(d>a.r+b.r+gap)return;const p=near(S.w,ox,oy),ex=ox-p[0],ey=oy-p[1],m=Math.hypot(ex,ey)||.01,inn=d<rad(S,Math.atan2(oy,ox)),z=(inn?-1:1)*q/m,D=inn?o.r+m:o.r-m;if(inn&&d>1){const e=rad(S,Math.atan2(oy,ox));out.push({a,b,x:q*ox/d,y:q*oy/d,d:e-d+o.r});return}if(D>-gap){const c={a,b,x:ex*z,y:ey*z,d:D};if(a.g){c.ax=p[0];c.ay=p[1]}else{c.bx=p[0];c.by=p[1]}out.push(c)}return}
   if(d>a.r+b.r+gap)return;let nx=0,ny=0,D=-1e9,cx=0,cy=0,cw=0; // shape against shape: average over all points inside, so the direction does not jump
-  for(let t=0;t<2;t++){const A=t?b:a,Q=t?a:b,sg=t?1:-1,w=A.w,v=Q.w;for(let i=0;i<NP;i+=2){const x=A.x+w[i*2]-Q.x,y=A.y+w[i*2+1]-Q.y,e=Math.hypot(x,y);if(e>=Q.r+gap)continue;const f=((Math.atan2(y,x)-Q.ang)/TAU*NP%NP+NP)%NP,k=Math.floor(f)%NP,k2=(k+1)%NP,fr=f-Math.floor(f),pr=(Q.sh[k]*(1-fr)+Q.sh[k2]*fr)*Q.r-e;if(pr<=-gap)continue;const n=(k+2)%NP,p=(k+NP-1)%NP,tx=v[n*2]-v[p*2],ty=v[n*2+1]-v[p*2+1],l=Math.hypot(tx,ty)||1,ux=ty/l,uy=-tx/l,sl=Math.max(.3,(ux*x+uy*y)/(e||1)),pen=(pr+gap)*sl;nx+=ux*sg*pen;ny+=uy*sg*pen;D=Math.max(D,pr*sl);cx+=(A.x+w[i*2])*pen;cy+=(A.y+w[i*2+1])*pen;cw+=pen}}
+  for(let t=0;t<2;t++){const A=t?b:a,Q=t?a:b,sg=t?1:-1,w=A.w,v=Q.w;for(let i=0;i<NP;i+=2){const x=A.x+w[i*2]-Q.x,y=A.y+w[i*2+1]-Q.y,e=Math.hypot(x,y);if(e>=Q.r+gap)continue;const k=idx(Q,x,y),pr=Q.sh[k]*Q.r-e;if(pr<=-gap)continue;const n=(k+1)%NP,p=(k+NP-1)%NP,tx=v[n*2]-v[p*2],ty=v[n*2+1]-v[p*2+1],l=Math.hypot(tx,ty)||1,ux=ty/l,uy=-tx/l,sl=Math.max(.3,(ux*x+uy*y)/(e||1)),pen=(pr+gap*.5)*sl;D=Math.max(D,pr*sl);if(pen<=0)continue;nx+=ux*sg*pen;ny+=uy*sg*pen;cx+=(A.x+w[i*2])*pen;cy+=(A.y+w[i*2+1])*pen;cw+=pen}}
   if(cw>0){const l=Math.hypot(nx,ny);if(l<.001){nx=dx/d;ny=dy/d}else{nx/=l;ny/=l}cx/=cw;cy/=cw;
     // deep overlap: the points disagree, so move apart strictly from center to center
     const deep=Math.max(0,Math.min(1,(D/Math.min(a.r,b.r)-.1)/.15));if(deep>0){let ux=dx/d,uy=dy/d;if(d<Math.min(a.r,b.r)*.05){const q=hash(a.id+b.id)*1.7;ux=Math.cos(q);uy=Math.sin(q)}const q=Math.atan2(uy,ux);nx+=(ux-nx)*deep;ny+=(uy-ny)*deep;const m=Math.hypot(nx,ny)||1;nx/=m;ny/=m;D=Math.max(D,(rad(a,q)+rad(b,q+Math.PI)-d)*deep)}
-    const c={a,b,x:nx,y:ny,d:D};if(deep<.5){c.ax=cx-a.x;c.ay=cy-a.y;c.bx=cx-b.x;c.by=cy-b.y;
-      // two lobes can take turns carrying the load; the contact remembers where it was a moment ago, so the push does not jump from side to side
-      const id=a.id+b.id,t=performance.now(),q=touch.get(id);if(q&&t-q.t<120&&q.x*c.x+q.y*c.y>.3){const k=.3;c.x=q.x+(c.x-q.x)*k;c.y=q.y+(c.y-q.y)*k;const m=Math.hypot(c.x,c.y);c.x/=m;c.y/=m;q.o+=((c.bx*-c.y+c.by*c.x)-q.o)*k;const w=q.o-(c.bx*-c.y+c.by*c.x);c.bx-=c.y*w;c.by+=c.x*w;c.ax-=c.y*w;c.ay+=c.x*w;q.x=c.x;q.y=c.y;q.t=t}else touch.set(id,{x:c.x,y:c.y,o:c.bx*-c.y+c.by*c.x,t})}out.push(c)}}
-const touch=new Map();
+    const c={a,b,x:nx,y:ny,d:D,soft:1};if(deep<.5){c.ax=cx-a.x;c.ay=cy-a.y;c.bx=cx-b.x;c.by=cy-b.y}out.push(c)}}
 // A shape inside a shape touches the wall with its real outline, at several points at once
 const wd=new Float32Array(NP),wn=new Float32Array(NP*2);
 function wallShape(b,C,rw,w,gap,K){const v=b.w;for(let i=0;i<NP;i++){const x=b.x+v[i*2],y=b.y+v[i*2+1],e=Math.hypot(x,y)||.01,f=(((Math.atan2(y,x)-C.ang)/TAU*NP)%NP+NP)%NP,k=Math.floor(f)%NP,k1=(k+1)%NP,t=f-Math.floor(f),R=(C.sh[k]*(1-t)+C.sh[k1]*t)*C.R-rw,a=(k+NP-1)%NP,c=(k+2)%NP,tx=w[c*2]-w[a*2],ty=w[c*2+1]-w[a*2+1],l=Math.hypot(tx,ty)||1,nx=-ty/l,ny=tx/l;wn[i*2]=nx;wn[i*2+1]=ny;wd[i]=(e-R)*Math.max(.35,-(nx*x+ny*y)/e)}
   const o=[];for(let i=0;i<NP;i++)if(wd[i]>-gap&&wd[i]>=wd[(i+NP-1)%NP]&&wd[i]>wd[(i+1)%NP])o.push(i);o.sort((a,c)=>wd[c]-wd[a]);for(const i of o.slice(0,4))K.push({b,C,x:wn[i*2],y:wn[i*2+1],d:wd[i],bx:v[i*2],by:v[i*2+1],wx:b.x+v[i*2],wy:b.y+v[i*2+1]})}
-// A flat wall (floor or side) touches a shape at its real outline: the outermost points of the contact and the deepest one. With true lever arms the weight itself tips it over until it stands on two of them.
-function flat(b,nx,ny,D,gap,K,floor){const w=b.w;let l=-1,r=-1,m=-1,L=1e9,R=-1e9,M=-1e9;for(let i=0;i<NP;i++){const x=w[i*2],y=w[i*2+1],d=D-x*nx-y*ny;if(d<=-gap)continue;const t=x*ny-y*nx;if(t<L){L=t;l=i}if(t>R){R=t;r=i}if(d>M){M=d;m=i}}
-  for(const i of new Set([l,r,m]))if(i>=0)K.push({b,x:nx,y:ny,d:D-w[i*2]*nx-w[i*2+1]*ny,floor,edge:1,bx:w[i*2],by:w[i*2+1]})}
+// A flat wall (floor or side) touches a shape at its real corners. With true lever arms the weight itself tips it over until it stands on two of them.
+function flat(b,nx,ny,D,gap,K,floor){const w=b.w,H=i=>-(w[i*2]*nx+w[i*2+1]*ny),o=[];for(let i=0;i<NP;i++){const h=H(i);if(D+h>-gap&&h>=H((i+NP-1)%NP)&&h>H((i+1)%NP))o.push([D+h,i])}o.sort((a,c)=>c[0]-a[0]);if(o.length===1){const [d0,m]=o[0],T=i=>w[i*2]*ny-w[i*2+1]*nx,t=T(m);let far=-1,f=b.r*.25;for(let i=0;i<NP;i++)if(D+H(i)>d0-.7&&Math.abs(T(i)-t)>f){f=Math.abs(T(i)-t);far=i}if(far>=0)o.push([D+H(far),far])}
+  for(const [d,i] of o.slice(0,3))K.push({b,x:nx,y:ny,d,floor,edge:1,bx:w[i*2],by:w[i*2+1]})}
 const jelly=b=>{if(!b.u){b.u=new Float32Array(NP);b.uv=new Float32Array(NP)}return b};
 function poke(b,a,amp,wd=.38){if(!b?.g||calm||!jellyOn)return;jelly(b);const k=idx(b,Math.cos(a),Math.sin(a)),m=Math.ceil(wd*2.6/TAU*NP);for(let i=-m;i<=m;i++){const q=i/NP*TAU/wd;b.uv[(k+i+NP)%NP]+=amp*Math.exp(-q*q)}}
 function wobble(el){let m=0;for(const b of B.values()){if(!b.u||!b.g)continue;const u=b.u,v=b.uv,n=3,h=Math.min(el,.03)/n,d=Math.exp(-5.2*h);for(let t=0;t<n;t++){let a=u[NP-1];const f=u[0];for(let i=0;i<NP;i++){const c=u[i],z=i<NP-1?u[i+1]:f;v[i]=(v[i]+((a+z-2*c)*2600-c*430)*h)*d;a=c}for(let i=0;i<NP;i++){u[i]=Math.max(-.16,Math.min(.34,u[i]+v[i]*h))}}
@@ -577,11 +579,17 @@ function pass(to,nx,ny){const b=hand.b,S=scr(b.p),old=b.p?B.get(b.p):null;let X=
   if(old){old.pull=null;poke(old,Math.atan2(ny,nx),1.6,.4)}if(D)poke(D,Math.atan2(-ny,-nx),-1.8,.45);tone(520,.09);store.set('moved',1);moveTo(b.id,to,1e9);hand.S=scr(b.p);say(to?_f('Now in “{}”',nameOf(to)):_t('Now on its own'))}
 // Balls feel each other. A slow push meets resistance: the balls sink in a little, the other one gives way a little,
 // and only a stronger push lets the ball in, which is how groups are made. A fast one simply knocks the other away.
-const wakeUp=b=>{b.nap=0;b.rest=0;b.osc=0};
 const PUSH=26;function press2(c,o,dr,sc){if(!o.held)return;const s=c.b===dr?-1:1,e=(hand.ex*c.x+hand.ey*c.y)*s*cam().z;if(e>PUSH){hand.in.add(o.id);const a=Math.atan2(c.y,c.x);for(const q of[o,dr]){q.sqT=Math.max(q.sqT,.09);q.sa=a}c.d=-1e3;return}if(e>0){c.d-=Math.min(o.r,dr.r)*.26*e/PUSH;const v=e*1.6/sc*s-(o.vx*c.x+o.vy*c.y);if(v*s>0){o.vx+=c.x*v;o.vy+=c.y*v}}}
+// Shapes wedged between each other can rock for a long time. `sway` counts how long a shape has been stirring on one spot.
+// Until it is over a second nothing changes; then the rocking fades and the shape falls asleep. A push, a pull, a new size or a lost support wakes it.
+// Falling over leaves the spot, and a shape on one leg is never put to sleep, so both go on as they should.
+const wakeUp=b=>{b.nap=0;b.sway=0;b.spot=null;b.lost=0};
+function calmDown(L,K,h,sc,gap,dr){const on=new Map();for(const c of K)if(c.d>-gap)for(const [q,s,X] of[[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g){const o=on.get(q)||{n:0,lo:1,hi:-1};o.n++;if(c.a&&Math.abs(c.x)>.35||X==null)o.lo=-1,o.hi=1;else if(c.y*s<-.3){o.lo=Math.min(o.lo,X/q.r);o.hi=Math.max(o.hi,X/q.r)}on.set(q,o)}
+  for(const b of L)if(b.g&&!b.nap){const o=on.get(b),v=Math.hypot(b.vx,b.vy)*sc,w=Math.abs(b.va),q=b.spot;
+    if(!q||Math.hypot(b.x-q[0],b.y-q[1])*sc>6||Math.abs(b.ang-q[2])>.045||b===dr||b.pull||Math.abs(b.tr-b.r)>.3){b.spot=[b.x,b.y,b.ang];b.sway=(b.sway||0)*.4;b.ll=b.lr=0;continue}
+    b.ll=o&&o.lo<-.05?.35:(b.ll||0)-h;b.lr=o&&o.hi>.05?.35:(b.lr||0)-h;if(b.ll<=0||b.lr<=0)continue;b.sway+=h;const s=b.sway-.7;if(s<=0)continue;const k=Math.exp(-Math.min(1,s*1.4)*12*h);b.vx*=k;b.vy*=k;b.va*=k;if(o&&s>.35&&v<30&&w<.2){b.nap=o.n;b.nx=b.x;b.ny=b.y;b.vx=b.vy=b.va=0}}}
 function solve(cid,gx,gy,h,sc){
   const L=ch(cid).map(n=>B.get(n.id)).filter(Boolean),C=cid?B.get(cid):null,dr=hand?.b||null,K=[],gap=2/sc,vm=VMAX/sc,dmp=Math.exp(-DRAG*h);
-  // A shape that has come to rest among others sleeps: it stands still and holds what lies on it. A push, a pull, a new size or a lost support wakes it.
   if(!C)for(const b of L)if(b.nap&&(b.vx||b.vy||b.va||b===dr||b.pull||Math.abs(b.tr-b.r)>.3||Math.hypot(b.x-b.nx,b.y-b.ny)>.05))wakeUp(b);
   if(dr&&!dr.g){if(!hand.in){hand.in=new Set();for(const o of L)if(o!==dr&&!o.g&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r-3)hand.in.add(o.id)}else for(const id of hand.in){const o=B.get(id);if(!o||o.p!==dr.p||Math.hypot(o.x-dr.x,o.y-dr.y)>o.r+dr.r+1)hand.in.delete(id)}
     for(const o of L)o.held=o!==dr&&!o.g&&!o.done&&!hand.in.has(o.id)&&(hand.sp<430||tour?.sand)&&Math.hypot(o.x-dr.x,o.y-dr.y)<o.r+dr.r+4/sc}
@@ -591,8 +599,9 @@ function solve(cid,gx,gy,h,sc){
       if(b.g){const F=fy-GRAV/sc*h;b.va+=Math.max(-.6,Math.min(.6,(hand.lx*F-hand.ly*fx)/(b.r*b.r)*1.3))+(b.vx/b.r*.45-b.va)*Math.min(1,1.6*h)}}
     else if(hand&&(hand.cat===b.id||hand.go==='+'+b.id||hand.in?.has(b.id)&&hand.lift)){const k=Math.exp(-13*h);b.vx*=k;b.vy*=k;b.va*=k}
     else{b.vx=(b.vx+gx*h)*dmp;b.vy=(b.vy+gy*h)*dmp;
-      const q=b.pull,e=1-Math.exp(-h*14),T=b.tow||(b.tow={x:0,y:0,ax:0,ay:0});if(q||T.x||T.y){T.x+=((q?q.x*q.f:0)-T.x)*e;T.y+=((q?q.y*q.f:0)-T.y)*e;if(q){T.ax+=(q.ax-T.ax)*e;T.ay+=(q.ay-T.ay)*e}
-        const F=Math.hypot(T.x,T.y);if(F<.4&&!q)T.x=T.y=0;else{const x=T.x/F,y=T.y/F,a=Math.min(F*TOW,GRAV*2.6)/sc*h,v=Math.max(0,b.vx*x+b.vy*y),k=Math.min(a,v*9*h);b.vx+=x*(a-k);b.vy+=y*(a-k);const t=(b.vy*x-b.vx*y)*(1-Math.exp(-h*2.2));b.vx+=y*t;b.vy-=x*t;const m=b.r/b.R;b.va+=(T.ax*y-T.ay*x)*m*(a-k)/(b.r*b.r)*1.1;b.va*=Math.exp(-1.8*h)}}}
+      // Pulled by a ball inside: the hand carries the weight as soon as it pulls, and the speed grows evenly with the distance to the finger.
+      const q=b.pull,e=1-Math.exp(-h*26),T=b.tow||(b.tow={x:0,y:0,ax:0,ay:0});if(q||T.x||T.y){T.x+=((q?q.x*q.f:0)-T.x)*e;T.y+=((q?q.y*q.f:0)-T.y)*e;if(q){T.ax+=(q.ax-T.ax)*e;T.ay+=(q.ay-T.ay)*e}
+        const F=Math.hypot(T.x,T.y);if(F<.4&&!q)T.x=T.y=0;else{const x=T.x/F,y=T.y/F,v=b.vx*x+b.vy*y,hold=Math.max(0,-y)*Math.min(1,F*sc/7)*GRAV,a=(Math.max(-GRAV*2.6,Math.min(GRAV*2.4,(Math.min(F*TOW,1100)-v*sc)*17))+hold)/sc*h;b.vx+=x*a;b.vy+=y*a;const t=(b.vy*x-b.vx*y)*(1-Math.exp(-h*2.2));b.vx+=y*t;b.vy-=x*t;const m=b.r/b.R;b.va+=(T.ax*y-T.ay*x)*m*a/(b.r*b.r)*1.1;b.va*=Math.exp(-1.8*h)}}}
     const v=Math.hypot(b.vx,b.vy);if(v>vm){b.vx*=vm/v;b.vy*=vm/v}
     if(b.g){b.va*=Math.exp(-.55*h);b.va=Math.max(-10,Math.min(10,b.va));world(b,b.r)}}
   for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(dr&&(a===dr||b===dr)){const o=a===dr?b:a;if(o.g?hand.lift&&!dr.g:hand.in?.has(o.id))continue}const z=K.length;pair(a,b,gap,K);if(dr&&!dr.g&&K.length>z&&(a===dr||b===dr))press2(K[z],a===dr?b:a,dr,sc);if(link.length&&K.length>z){const c=K[z],t=performance.now();for(const [m,o,q] of [[a,b,1],[b,a,-1]])if(o.g&&link.includes(m)&&!link.includes(o)){const v={t,x:c.x*q,y:c.y*q};if(m===dr)hand.near.set(o.id,v);else(m.near||(m.near=new Map())).set(o.id,v)}}}
@@ -605,27 +614,21 @@ function solve(cid,gx,gy,h,sc){
   if(C&&link.length){const t=performance.now();for(const c of K)if(c.C&&c.d>-gap&&link.includes(c.b)&&(!c.b.pn||c.d>c.b.pd)){c.b.pn={x:c.x,y:c.y};c.b.pd=c.d;c.b.pt=t}}
   if(!C&&L.some(b=>b.nap)){const n=new Map();
     for(const c of K){const{a,b}=c;for(const [q,o] of [[b,a],[a,b]])if(q?.nap){if(c.d>-gap)n.set(q,(n.get(q)||0)+1);if(o&&!o.nap&&(o===dr||o.pull||Math.abs(((b.vx-(a?.vx||0))*c.x+(b.vy-(a?.vy||0))*c.y)*sc)>WAKE&&c.d>-gap*.5))q.stir=1}}
-    for(const b of L)if(b.nap){if(b.stir||(n.get(b)||0)<b.nap-1)wakeUp(b);b.stir=0}
-    for(const b of L)if(!b.nap&&!b.im)b.im=1/((b.g?b.r*Math.sqrt(b.r/38):b.r));
+    for(const b of L)if(b.nap){b.lost=(n.get(b)||0)<b.nap?(b.lost||0)+h:0;if(b.stir||b.lost>(n.get(b)?.2:.04)){wakeUp(b);b.im=1/(b.r*Math.sqrt(b.r/38))}b.stir=0}
     for(let i=K.length-1;i>=0;i--)if(K[i].b.nap&&(!K[i].a||K[i].a.nap))K.splice(i,1)}
   // target velocity: a soft bounce only after a noticeable hit
-  for(const c of K){const{a,b}=c;c.P=0;c.kb=b.g&&c.bx!=null?c.bx*c.y-c.by*c.x:0;c.ka=a?.g&&c.ax!=null?c.ax*c.y-c.ay*c.x:0;c.ib=b.g?1.7*b.im/(b.r*b.r):0;c.ia=a?.g?1.7*a.im/(a.r*a.r):0;c.im=1/((a?a.im:0)+b.im+c.kb*c.kb*c.ib+c.ka*c.ka*c.ia);c.ux=c.C?-c.C.va*c.wy:0;c.uy=c.C?c.C.va*c.wx:0;const vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+c.kb*(b.va||0)-(a?c.ka*(a.va||0):0),px=-vn*sc;const held=c.C&&b===dr&&c.d>-gap;c.t=c.d<0?c.d/h:px>BMIN&&!held?-vn*BOUNCE:0;
-    if(px>BMIN&&c.d>-gap*.5&&!(held&&performance.now()-(hand.hit||0)<220)){if(held)hand.hit=performance.now();const q=Math.min(.12,(px-BMIN)/6500),t=Math.atan2(c.y,c.x);if(q>b.sqT){b.sqT=q;b.sa=t}if(a&&q>a.sqT){a.sqT=q;a.sa=t}const z=Math.min(1.5,(px-BMIN)/520);if(c.C)poke(c.C,Math.atan2(c.wy,c.wx),z*.8,.3);else{if(a)poke(a,t,-z);poke(b,t+Math.PI,-z)}}}
-  for(let it=0,its=C?10:18;it<its;it++)for(const c of K){const{a,b}=c,vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+(c.kb?c.kb*b.va:0)-(c.ka?c.ka*a.va:0),P=Math.max(0,c.P+(c.t-vn)*c.im),j=P-c.P;c.P=P;b.vx+=c.x*j*b.im;b.vy+=c.y*j*b.im;if(c.kb)b.va+=c.kb*j*c.ib;if(a){a.vx-=c.x*j*a.im;a.vy-=c.y*j*a.im;if(c.ka)a.va-=c.ka*j*c.ia}}
+  for(const c of K){const{a,b}=c;c.P=0;c.kb=b.g&&c.bx!=null?c.bx*c.y-c.by*c.x:0;c.ka=a?.g&&c.ax!=null?c.ax*c.y-c.ay*c.x:0;c.ib=b.g?1.7*b.im/(b.r*b.r):0;c.ia=a?.g?1.7*a.im/(a.r*a.r):0;c.im=1/((a?a.im:0)+b.im+c.kb*c.kb*c.ib+c.ka*c.ka*c.ia);c.ux=c.C?-c.C.va*c.wy:0;c.uy=c.C?c.C.va*c.wx:0;const vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+c.kb*(b.va||0)-(a?c.ka*(a.va||0):0),px=-vn*sc;const held=c.C&&b===dr&&c.d>-gap;c.t=c.d<0?c.soft&&px>60?-1e6:c.d/h:px>BMIN&&!held?-vn*BOUNCE:0;
+    if(px>BMIN&&c.d>(c.soft?0:-gap*.5)&&!(held&&performance.now()-(hand.hit||0)<220)){if(held)hand.hit=performance.now();const q=Math.min(.12,(px-BMIN)/6500),t=Math.atan2(c.y,c.x);if(q>b.sqT){b.sqT=q;b.sa=t}if(a&&q>a.sqT){a.sqT=q;a.sa=t}const z=Math.min(1.5,(px-BMIN)/520);if(c.C)poke(c.C,Math.atan2(c.wy,c.wx),z*.8,.3);else{if(a)poke(a,t,-z);poke(b,t+Math.PI,-z)}}}
+  for(let it=0;it<10;it++)for(const c of K){const{a,b}=c,vn=(b.vx-(a?a.vx:c.ux))*c.x+(b.vy-(a?a.vy:c.uy))*c.y+(c.kb?c.kb*b.va:0)-(c.ka?c.ka*a.va:0),P=Math.max(0,c.P+(c.t-vn)*c.im),j=P-c.P;c.P=P;b.vx+=c.x*j*b.im;b.vy+=c.y*j*b.im;if(c.kb)b.va+=c.kb*j*c.ib;if(a){a.vx-=c.x*j*a.im;a.vy-=c.y*j*a.im;if(c.ka)a.va-=c.ka*j*c.ia}}
   // friction, rolling and stability of shapes
   for(const c of K){if(!c.P)continue;const{a,b}=c,tx=-c.y,ty=c.x;
     if(c.edge){const lv=c.by*-tx+c.bx*ty,s=b.vx*tx+b.vy*ty+lv*b.va,q=-s/(b.im+lv*lv*c.ib)*Math.min(1,26*h),m=c.P*(c.floor?.5:.05),j=Math.max(-m,Math.min(m,q));b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;b.va+=lv*j*c.ib;b.va*=Math.exp(-1.6*h);continue}
     if(c.floor){b.vx*=Math.exp(-.9*h);continue}
     const lb=b.g?(c.bx!=null?c.bx*c.x+c.by*c.y:-b.r):0,la=a?.g?(c.ax!=null?c.ax*c.x+c.ay*c.y:a.r):0,s=(b.vx-(a?a.vx:c.ux))*tx+(b.vy-(a?a.vy:c.uy))*ty+lb*(b.g?b.va:0)-la*(a?.g?a.va:0),j=-s*c.im*Math.min(1,(c.C?16:8)*h);b.vx+=tx*j*b.im;b.vy+=ty*j*b.im;if(b.g){b.va+=lb*j*c.ib;b.va*=Math.exp(-1.3*h)}if(a){a.vx-=tx*j*a.im;a.vy-=ty*j*a.im;if(a.g){a.va-=la*j*c.ia;a.va*=Math.exp(-1.3*h)}}}
-  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*(c.edge?.1:.22),c.b.r*.08)*(c.b.osc>4||c.a?.osc>4?.3:1))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
-  // rocking there and back dies out: the first two swings are free, every next one is damped harder. Falling over is one-way, so it is not slowed
-  for(const b of L)if(b.g&&b!==dr&&!b.pull){for(const k of['vx','va']){const v=b[k]*(k==='vx'?sc/60:1),q='s'+k;if(Math.abs(v)>.004&&Math.sign(v)!==b[q]){if(b[q])b.osc=Math.min(9,(b.osc||0)+1);b[q]=Math.sign(v)}}
-    if(b.osc){b.osc*=Math.exp(-.8*h);if(b.osc>2&&b.touch){const k=Math.exp(-(b.osc-2)*2.4*h);b.vx*=k;b.vy*=k;b.va*=k}}}
-  for(const b of L)b.touch=false;for(const c of K){c.b.touch=true;if(c.a)c.a.touch=true}
-  if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3||c.d<-.35/sc)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
-    for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;const m=(b.lo+b.hi)/2;if(on&&!b.firm&&Math.abs(m)<.12&&Math.abs(b.va)<.05)b.va+=(m>0?-1:1)*.9*h}}
-  if(!C)for(const b of L)if(b.g&&!b.nap){const v=Math.hypot(b.vx,b.vy)*sc,w=Math.abs(b.va),lazy=b.osc>4;b.rest=b!==dr&&!b.pull&&b.touch&&b.firm&&v<(lazy?20:9)&&w<(lazy?.14:.05)&&Math.abs(b.tr-b.r)<.3?(b.rest||0)+h:0;
-    if(b.rest>(lazy?.12:.5)){let n=0;for(const c of K)if((c.b===b||c.a===b)&&c.d>-gap*.4)n++;b.nap=n+1;b.nx=b.x;b.ny=b.y;b.vx=b.vy=b.va=0}}
+  for(const c of K){const o=c.d-.5/sc;if(o<=0)continue;const m=(c.C?Math.min(o*.7,c.b.r*.25):Math.min(o*.22,c.b.r*.08))*c.im;c.b.x+=c.x*m*c.b.im;c.b.y+=c.y*m*c.b.im;if((c.C||c.edge)&&c.kb)c.b.ang+=Math.max(-.02,Math.min(.02,c.kb*m*c.ib));if(c.a){c.a.x-=c.x*m*c.a.im;c.a.y-=c.y*m*c.a.im}}
+  if(!C){for(const b of L)if(b.g){b.lo=1;b.hi=-1}for(const c of K)for(const [q,s,X] of [[c.b,1,c.bx],[c.a,-1,c.ax]])if(q?.g&&X!=null){if(c.a&&Math.abs(c.x)>.5&&c.P){q.lo=-1;q.hi=1}if(c.y*s>-.3)continue;const x=X/q.r;q.lo=Math.min(q.lo,x);q.hi=Math.max(q.hi,x)}
+    for(const b of L)if(b.g&&b!==dr&&!b.pull){const on=b.lo<=b.hi;b.firm=!on||b.lo<-.05&&b.hi>.05;if(on&&!b.firm&&Math.abs(b.va)<.05){const m=(b.lo+b.hi)/2;b.va+=(m>0?-1:1)*.9*h}}}
+  if(!C){const m=side();for(const b of L)if(!b.nap){let l=b.r,q=b.r;if(b.g){l=q=0;for(let i=0;i<NP;i++){const x=b.w[i*2];if(-x>l)l=-x;if(x>q)q=x}}const x=l+q>W+2*m?W/2:Math.max(l-m,Math.min(W+m-q,b.x));if(x!==b.x){if((x-b.x)*b.vx<0&&Math.abs(b.vx)*sc<BMIN)b.vx=0;b.x+=(x-b.x)*Math.min(1,h*40)}}calmDown(L,K,h,sc,gap,dr)}
   for(const b of L){if(b.nap)continue;const v=Math.hypot(b.vx,b.vy)*sc,firm=!b.g||C||b.firm!==false;if(v<26&&b!==dr&&firm){const k=Math.exp(-(1-v/26)*17*h);b.vx*=k;b.vy*=k}b.x+=b.vx*h;b.y+=b.vy*h;if(b.g){if(Math.abs(b.va)<.16&&b!==dr&&!b.pull&&firm)b.va*=Math.exp(-11*h);b.ang+=b.va*h}}
 }
 function phys(h){const b=cur?B.get(cur):null,s=cur?focusT().s:1;
@@ -642,10 +645,10 @@ function frame(t){raf=0;const el=Math.min(.034,(t-last)/1000||.016);last=t;let m
   for(const b of B.values()){const v=cur===''||b.id!==cur&&inside(cur,b.id);b.r+=(b.tr-b.r)*e;b.sqT*=Math.exp(-el*9);b.sq+=(b.sqT-b.sq)*(1-Math.exp(-el*16));if(b.hold&&!(press?.b===b)){b.hold*=.8;if(b.hold<.01)b.hold=0}
     if(b.g){b.R+=(b.tR-b.R)*e;b.rw+=(b.trw-b.rw)*e;let d=0;for(let i=0;i<NP;i++){const q=b.ts[i]-b.sh[i];b.sh[i]+=q*e;d=Math.max(d,Math.abs(q))}if(d>.002){b.mnV=null;mv=9}}
     if(Math.abs(b.tr-b.r)>.3)mv=9;if(v){const c=b.p===cur?(cur?focusT().s:1):.6;mv=Math.max(mv,Math.hypot(b.vx,b.vy)*c/5,Math.abs(b.va)*14);if(b.g&&!cur&&!b.p){b.slow=b.firm===false&&Math.abs(b.va)<.08?(b.slow||0)+el:0;if(b.firm===false&&b.slow<2)mv=Math.max(mv,5)}}}
-  if(!cur&&!hand&&ready&&mv<6){tight+=el;if(tight>.35){tight=0;let top=1e9;for(const n of ch('')){const b=B.get(n.id);if(b?.g)top=Math.min(top,b.y-sup(b,-Math.PI/2))}{const z=Math.min(1,cams.r.z);top=top*z+FL*(1-z)}if(top<TP-26&&FK>.55){FK*=Math.max(.88,1-(TP-26-top)/Math.max(300,FL-TP)*.8);sync();mv=9}}}else tight=0;
+  if(!cur&&!hand&&ready&&mv<6){tight+=el;if(tight>.35){tight=0;let top=1e9;for(const n of ch('')){const b=B.get(n.id);if(b?.g)top=Math.min(top,b.y-sup(b,-Math.PI/2))}{const z=cams.r.z;top=top*z+FL*(1-z)}if(top<TP-26&&FK>.55){FK*=Math.max(.88,1-(TP-26-top)/Math.max(300,FL-TP)*.8);sync();mv=9}}}else tight=0;
   for(const p of parts){p.vy+=700*el;p.x+=p.vx*el;p.y+=p.vy*el;p.l-=el*.8}parts=parts.filter(p=>p.l>0);
   {const b=naming?B.get(naming):sel&&from==='f'?B.get(sel):null;let w=0;if(b){const S=scr(b.p);if(S)w=Math.max(0,S.y+lift+(b.y+b.r)*S.s+16-cardTop);if(naming&&S)w=Math.min(w,Math.max(0,S.y+lift+(b.y-b.r)*S.s-TP+10))}const d=w-lift;if(Math.abs(d)>.4){lift+=d*e;mv=9}else lift=w}
-  if(hand&&cam().z>1){const c=cam(),q=(v,a,b)=>v<a?(a-v)/40:v>b?(b-v)/40:0;c.ox+=Math.max(-1,Math.min(1,q(hand.x,40,W-40)))*520*el;c.oy+=Math.max(-1,Math.min(1,q(hand.y,TP,FL-20)))*520*el;clampCam()}
+  if(hand&&cur&&cam().z>1){const c=cam(),q=(v,a,b)=>v<a?(a-v)/40:v>b?(b-v)/40:0;c.ox+=Math.max(-1,Math.min(1,q(hand.x,40,W-40)))*520*el;c.oy+=Math.max(-1,Math.min(1,q(hand.y,TP,FL-20)))*520*el;clampCam()}
   if(zoom){zoom.t+=el/.6;if(zoom.t>=1)zoom=null}
   const tm=tour&&tourTick(el);draw();const on=parts.length||zoom||hand||press||tm;quiet=on||mv>3.5?0:quiet+el;idle=on||mv>1&&quiet<1.8?0:idle+1;if(idle<30&&!raf)raf=requestAnimationFrame(frame)}
 
@@ -771,13 +774,13 @@ const stopPress=()=>{if(press?.b)press.b.hold=0;press=null;hand=null;for(const b
 const two=()=>{const [a,b]=[...pts.values()];return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
 const unpt=e=>{pts.delete(e.pointerId);if(pinch&&pts.size<2)pinch=null};
 cv.addEventListener('pointerup',unpt,true);cv.addEventListener('pointercancel',unpt,true);
-cv.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=at(e),c=cam();if(e.ctrlKey||e.metaKey)setZoom(c.z*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.008),x,y);else if(c.z>1){c.ox-=e.deltaX;c.oy-=e.deltaY;clampCam()}wake()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=at(e),c=cam();if(e.ctrlKey||e.metaKey)setZoom(c.z*Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.008),x,y);else if(cur&&c.z>1){c.ox-=e.deltaX;c.oy-=e.deltaY;clampCam()}wake()},{passive:false});
 cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,at(e));if(pts.size===2){stopPress();cv.setPointerCapture(e.pointerId);pinch={...two(),z:cam().z};return}if(e.button||press||pinch)return;if(naming)saveName();if(!$('sp').hidden)setOpen(false);const [x,y]=at(e);if(document.activeElement?.matches?.('textarea,input'))document.activeElement.blur();cv.setPointerCapture(e.pointerId);const h=hit(x,y);press={id:e.pointerId,x,y,t:performance.now(),b:h?.b,S:h?.S};
   if(!h&&cur){const S=scr(cur);if(inShape(B.get(cur),S.x,S.y,B.get(cur).R*S.s,x,y))press.spin={a:Math.atan2(y-S.y,x-S.x),t:e.timeStamp};else press.out=1}wake()});
-cv.addEventListener('pointermove',e=>{const [x,y]=at(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);if(pinch){const q=two(),c=cam();c.ox+=q.x-pinch.x;c.oy+=q.y-pinch.y;pinch.x=q.x;pinch.y=q.y;setZoom(pinch.z*q.d/pinch.d,q.x,q.y);wake();return}if(!press){if(e.pointerType==='mouse'){const h=hit(x,y),v=h&&!h.b.g?h.b.id:null;cv.style.cursor=h?'grab':'default';if(v!==hov){hov=v;wake()}}return}if(e.pointerId!==press.id)return;
+cv.addEventListener('pointermove',e=>{const [x,y]=at(e);if(pts.has(e.pointerId))pts.set(e.pointerId,[x,y]);if(pinch){const q=two(),c=cam();if(cur){c.ox+=q.x-pinch.x;c.oy+=q.y-pinch.y}pinch.x=q.x;pinch.y=q.y;setZoom(pinch.z*q.d/pinch.d,q.x,q.y);wake();return}if(!press){if(e.pointerType==='mouse'){const h=hit(x,y),v=h&&!h.b.g?h.b.id:null;cv.style.cursor=h?'grab':'default';if(v!==hov){hov=v;wake()}}return}if(e.pointerId!==press.id)return;
   if(!press.moved&&Math.hypot(x-press.x,y-press.y)>8){press.moved=1;const b=press.b;if(b){b.hold=0;hand={b,S:press.S,near:new Map(),in:null,qx:x,qy:y,gp:-.35,go:null,ex:0,ey:0,lx:0,ly:0,px:x,py:y,tx:x-press.x,ty:y-press.y,sp:999,ox:(press.x-press.S.x)/press.S.s-b.x,oy:(press.y-press.S.y)/press.S.s-b.y,x,y,a0:b.ang};hand.nx=hand.ox/b.r;hand.ny=hand.oy/b.r;cv.style.cursor='grabbing';$('hint').hidden=true}}
   if(press.spin&&press.moved){const S=scr(cur),a=Math.atan2(y-S.y,x-S.x),b=B.get(cur);let d=a-press.spin.a;d-=Math.round(d/TAU)*TAU;const dt=Math.max(.008,(e.timeStamp-press.spin.t)/1000);b.va+=(Math.max(-6,Math.min(6,d/dt))-b.va)*.4;press.spin={a,t:e.timeStamp}}
-  if(press.moved&&!press.b&&!press.spin&&cam().z>1){const c=cam();c.ox+=x-(press.px??press.x);c.oy+=y-(press.py??press.y);clampCam()}press.px=x;press.py=y;
+  if(press.moved&&!press.b&&!press.spin&&cur&&cam().z>1){const c=cam();c.ox+=x-(press.px??press.x);c.oy+=y-(press.py??press.y);clampCam()}press.px=x;press.py=y;
   if(hand){hand.x=x;hand.y=y}wake()});
 const rel=e=>{if(naming&&!press&&e.type==='pointerup'){nameFocus();return}if(!press||e.pointerId!==press.id)return;const p=press,h=hand;press=null;hand=null;cv.style.cursor='';
   if(h){for(const b of B.values())b.pull=null;hintBase()}

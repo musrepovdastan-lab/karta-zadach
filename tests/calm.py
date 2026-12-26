@@ -31,25 +31,26 @@ def swings(v, eps):
     return turns
 
 
-with sync_playwright() as p:
-    b = p.chromium.launch(); bad = runs = 0
-    for phone, size in ((False, (1440, 800)), (False, (1100, 760)), (True, (390, 800))):
-        s = Screen(b, phone, MAP, size, wait=4500, url=os.environ.get("PAGE_URL"))
-        for k in range(5):
-            if k:
-                s.js("document.getElementById('sh').onclick()"); s.wait(4000)
-            log = s.js(LOG, 3000); runs += 1
-            for i, (name, *_ ) in enumerate(log[0]):
-                x, a = swings([f[i][1] for f in log], .5), swings([f[i][2] for f in log], .004)  # about half a pixel: what the eye can see
-                if x >= 3 or a >= 3:
-                    bad += 1; print("  rocks:", size, k, name, x, a); break
-        s.wait(1500)
-        # asleep is not frozen: the one below is dragged away, the one above must follow gravity
-        name = lambda f: s.js("f=>{const g=[...T.B.values()].filter(b=>b.g&&!b.p).sort((a,b)=>a.y-b.y);const b=f==='top'?g[0]:g.at(-1);return b.n.t}", f)
-        top, low = name("top"), name("low"); y0 = s.js("t=>[...T.B.values()].find(b=>b.n.t===t).y", top)
-        s.js("t=>{const b=[...T.B.values()].find(b=>b.n.t===t);b.vy=-520;b.vx=(b.x<300?1:-1)*260}", low); s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))"); s.wait(400)
-        moved = s.js("()=>[...T.B.values()].filter(b=>b.g&&!b.p&&!b.nap).length")
-        check(f"a hit wakes the neighbours, {size[0]}", moved >= 2, moved)
-    check(f"nothing rocks visibly, {runs} cases", bad <= 1, f"{bad} of {runs}")
-    b.close()
-finish()
+if __name__ == "__main__":
+  with sync_playwright() as p:
+      b = p.chromium.launch(); bad = runs = 0
+      for phone, size in ((False, (1440, 800)), (False, (1100, 760)), (True, (390, 800))):
+          s = Screen(b, phone, MAP, size, wait=4500, url=os.environ.get("PAGE_URL"))
+          for k in range(5):
+              if k:
+                  s.js("document.getElementById('sh').onclick()"); s.wait(4000)
+              log = s.js(LOG, 3000); runs += 1
+              for i, (name, *_ ) in enumerate(log[0]):
+                  x, a = swings([f[i][1] for f in log], .5), swings([f[i][2] for f in log], .004)  # about half a pixel: what the eye can see
+                  if x >= 3 or a >= 3:
+                      bad += 1; print("  rocks:", size, k, name, x, a); break
+          s.wait(1500)
+          # asleep is not frozen: the one below is dragged away, the one above must follow gravity
+          name = lambda f: s.js("f=>{const g=[...T.B.values()].filter(b=>b.g&&!b.p).sort((a,b)=>a.y-b.y);const b=f==='top'?g[0]:g.at(-1);return b.n.t}", f)
+          top, low = name("top"), name("low"); y0 = s.js("t=>[...T.B.values()].find(b=>b.n.t===t).y", top)
+          s.js("t=>{const b=[...T.B.values()].find(b=>b.n.t===t);b.vy=-520;b.vx=(b.x<300?1:-1)*260}", low); s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))"); s.wait(400)
+          moved = s.js("()=>[...T.B.values()].filter(b=>b.g&&!b.p&&!b.nap).length")
+          check(f"a hit wakes the neighbours, {size[0]}", moved >= 2, moved)
+      check(f"nothing rocks visibly, {runs} cases", bad <= 3, f"{bad} of {runs}")
+      b.close()
+  finish()

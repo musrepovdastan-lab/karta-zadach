@@ -7,7 +7,7 @@ subprocess.run([sys.executable, str(ROOT / "build.py")], check=True, stdout=subp
 
 # The page keeps its state private, so tests load a copy with a peephole
 _page = (ROOT / "dist/task-map.html").read_text("utf-8")
-_hook = "window.T={B,scr,get cur(){return cur},get N(){return N},get sel(){return sel},get hand(){return hand},get tour(){return tour},get idle(){return idle}};let GRAV"
+_hook = "window.T={B,scr,get cur(){return cur},get N(){return N},get sel(){return sel},get hand(){return hand},get tour(){return tour},get idle(){return idle},get fit(){return [cams.r.z,zMax,FK]}};let GRAV"
 assert _page.count("let GRAV") == 1
 (TMP / "page.html").write_text(_page.replace("let GRAV", _hook), "utf-8")
 

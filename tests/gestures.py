@@ -71,5 +71,15 @@ with sync_playwright() as p:
     s.js("()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t);const l=f('Low'),t=f('Top');t.x=l.x;t.y=l.y-l.r-t.r+6;t.vx=t.vy=.1}"); s.wait(150)
     s.js("()=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t);window.Y=f('Top').y;f('Low').x+=420}"); s.js("document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))"); s.wait(1500)
     check("without support it falls", s.js("()=>[...T.B.values()].find(b=>b.n.t==='Top').y-Y") > 60)
+
+    # the soft bounce: a shape dropped on another one hops up
+    s = Screen(b, setup=seed(("g", "Low", "", 1), ("a", "One", "g", 0), ("h", "Top", "", 1), ("c", "Two", "h", 0)), wait=3500); hops = []
+    for a in (0, .3, .6, .9):
+        s.js('''a=>{const f=t=>[...T.B.values()].find(b=>b.n.t===t),l=f('Low'),t=f('Top');l.x=460;l.vx=l.va=0;t.x=462;t.ang=a;t.va=t.vx=t.vy=0;t.y=l.y-l.r-t.r-170;window.V=[];window.STOP=0;
+          const q=()=>{V.push([t.y,t.vy]);if(!STOP)requestAnimationFrame(q)};q();document.getElementById('cv').dispatchEvent(new WheelEvent('wheel',{deltaY:0}))}''', a)
+        s.wait(1800); s.js("STOP=1"); v = s.js("V"); k = next((i for i in range(2, len(v)) if v[i][1] < v[i - 1][1] - 150), None)
+        if k: hops.append(v[k][0] - min(y for y, _ in v[k:k + 40]))
+        s.wait(400)
+    check("landing on a shape is soft, it hops up", hops and sum(hops) / len(hops) > 6.5, hops)
     b.close()
 finish()

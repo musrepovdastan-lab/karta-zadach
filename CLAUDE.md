@@ -9,6 +9,8 @@ These came from using the app. Do not undo them while changing something else.
 - **Physics is bouncy, a little calmer than the first version, never jerky.** Shapes rotate, and their contents move when the shape moves.
 - **Walls hold.** A ball inside a shape moves up to the edge, then the shape follows. Leaving, entering and combining happen only after a deliberate hold with a filling ring.
 - **Shapes have weight without losing bounce.** They touch the floor with their real corners and fall over until they stand on two. A shape being pulled follows with a limited force. If something looks weightless, look at contacts and forces first, not at gravity or bounce.
+- **The size slider changes the shapes, not the camera.** The floor and the walls are always the edges of the screen, and the slider stops when nothing bigger fits. Inside an open shape it is a magnifying glass.
+- **Lifting is even.** A shape pulled by a ball inside starts at once and its speed grows with the distance to the finger. No dead zone, no sudden take-off.
 - **Balls feel each other.** Slow push: resistance, then the ball goes in. Fast one: the other ball is knocked away. Balls themselves are not jelly, only shapes are, slightly.
 - **Group names are always visible,** along the rim. Task names are visible wherever they fit.
 - **No ceiling** at the top of the field.
@@ -29,7 +31,7 @@ Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, 
 
 - Two functions with the same name in one script: the later one silently wins. `build.py` now refuses such a build.
 - After a touch the browser sends a click to whatever is under the finger by then, so a card that has just appeared was pressed by the same tap. The canvas cancels `touchend` for this reason.
-- Shapes wedged between others rocked for a long time. A contact must not flicker (it exists a little before the touch), its direction must not jump between lobes (`touch`), a flat side needs both of its ends as contacts, repeated rocking (`osc`) is damped while falling over is not, and a shape that has settled sleeps (`nap`) until it is pushed, pulled or loses support. `tests/calm.py` counts the swings.
+- Shapes wedged between others rocked for a long time. The first cure also made landings stiff, and the soft bounce matters more than perfect rest. So nothing changes for the first 0.7 s: only rocking that goes on on one spot fades (`calmDown`), then the shape sleeps (`nap`) until it is pushed, pulled or loses support. `tests/calm.py` counts the swings, `tests/gestures.py` guards the bounce.
 - Sync merges by the time stamp `u` on every task and by deletion marks in `gone`. Change tasks only through `commit()`, otherwise other devices will not see it.
 - Chromium sometimes gives a reloaded `file://` page an empty localStorage. A second copy of the map lives in IndexedDB (`spare`), and both are merged at start. Keep them in step through `keepLocal()`.
 
@@ -40,6 +42,7 @@ Never change storage keys (`task-map-*`), the address `https://taskmap.local/`, 
 ```
 python3 tests/gestures.py   # tapping, combining, pulling out
 python3 tests/calm.py       # a crowded map comes to rest
+python3 tests/size.py       # the size slider: shapes grow, walls stay
 python3 tests/tour.py       # the whole tour, then replay over an existing map
 python3 tests/update.py     # from one version to the next, tasks in place
 python3 tests/sync.py       # two devices, offline edits, QR code, large maps
